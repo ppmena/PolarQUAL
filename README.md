@@ -692,7 +692,7 @@ El script contiene comprobaciones de residuos calculados manualmente, denominado
 
 La comprobación adicional `Rscript tests/test_independent.R` compara 100 tablas de contingencia con los residuos estandarizados de `chisq.test`, contrasta la enumeración de pares con un procedimiento independiente y verifica un vector polar calculado manualmente. Estas comprobaciones no sustituyen la comparación externa con HOISAN o GSEQ.
 
-Una primera comparación con GSEQ 5.1.23 mostró coincidencia, dentro del redondeo de la exportación, para las frecuencias y residuos de los retardos +1 y +2 de un caso sintético. El procedimiento, las salidas y sus límites se describen en [Validación exploratoria con GSEQ](docs/validacion-gseq.md). La equivalencia general y la comparación con HOISAN siguen pendientes.
+Una primera comparación con GSEQ 5.1.23 mostró coincidencia, dentro del redondeo de la exportación, para las frecuencias y residuos de los retardos −5 a −1 y +1 a +5 de un caso sintético. El procedimiento, las salidas y sus límites se describen en [Validación exploratoria con GSEQ](docs/validacion-gseq.md). La equivalencia general y la comparación con HOISAN siguen pendientes.
 
 **Estado:** ambas baterías y la carga de Shiny se han ejecutado correctamente en Windows con R 4.3.1. No se ha medido la cobertura ni realizado la validación externa.
 

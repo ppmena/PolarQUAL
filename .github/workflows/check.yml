@@ -29,5 +29,21 @@ jobs:
         run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardo_1.txt 1
       - name: Compare GSEQ lag 2
         run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_1_y_2.txt 2 2
+      - name: Compare GSEQ lag 3
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_1_a_5.txt 3 3
+      - name: Compare GSEQ lag 4
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_1_a_5.txt 4 4
+      - name: Compare GSEQ lag 5
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_1_a_5.txt 5 5
+      - name: Compare GSEQ lag -5
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_menos5_a_mas5.txt -5 1
+      - name: Compare GSEQ lag -4
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_menos5_a_mas5.txt -4 2
+      - name: Compare GSEQ lag -3
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_menos5_a_mas5.txt -3 3
+      - name: Compare GSEQ lag -2
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_menos5_a_mas5.txt -2 4
+      - name: Compare GSEQ lag -1
+        run: Rscript tests/compare_gseq.R tests/fixtures/gseq/retardos_menos5_a_mas5.txt -1 5
       - name: Check Shiny application can load
         run: Rscript -e 'stopifnot(inherits(source("app.R")$value,"shiny.appobj"))'
