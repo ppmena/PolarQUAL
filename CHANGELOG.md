@@ -1,13 +1,14 @@
 # Historial de cambios
 
-## Sin publicar
+## 0.4.2 experimental
 
 - Conserva en los proyectos `.pq` los retardos, el umbral y, cuando existen, los resultados del análisis y del acuerdo entre codificadores. Restaura matrices desde los vectores guardados y mantiene la lectura de proyectos anteriores.
 - Añade un ejemplo completo ficticio con seis entrevistas, libro de códigos, matriz codificada y proyecto `.pq` con análisis guardado.
+- Corrige el guardado de proyectos cuando se usan rutas relativas.
 
 ## 0.4.1 experimental
 
-- Añade bibliotecas de sistema necesarias para instalar dependencias de R en el flujo de Linux y comprueba que la instalación haya tenido éxito. La ejecución multiplataforma queda pendiente de confirmación en GitHub Actions.
+- Añade bibliotecas de sistema necesarias para instalar dependencias de R en el flujo de Linux y comprueba que la instalación haya tenido éxito. Las pruebas de esta versión se completaron en Windows, macOS y Linux.
 
 ## 0.4.0 experimental
 

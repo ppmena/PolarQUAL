@@ -4,14 +4,14 @@
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.2--dev%20experimental-amber)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.2%20experimental-amber)
 ![Lenguaje](https://img.shields.io/badge/lenguaje-R-276DC3)
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-**Versión de desarrollo en `main`:** 0.4.2-dev experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. La versión publicada anterior es [0.4.1 experimental](https://github.com/ppmena/PolarQUAL/releases/tag/v0.4.1).
+**Versión actual:** 0.4.2 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
 
-Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere esta versión de desarrollo: la versión publicada 0.4.1 no admite proyectos de esquema 3.
+Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere PolarQUAL 0.4.2 o posterior: la versión 0.4.1 no admite proyectos de esquema 3.
 
 > **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
 
@@ -87,7 +87,7 @@ La elección de las unidades, la definición de categorías y la interpretación
 
 **Implementado** significa que existe código para la funcionalidad; no equivale a pruebas superadas o a validación científica.
 
-| Módulo | Funcionalidad | Estado en 0.4.2-dev |
+| Módulo | Funcionalidad | Estado en 0.4.2 |
 |---|---|---|
 | Corpus | Importación de TXT, Markdown y DOCX simple | Implementado, sin pruebas de ejecución confirmadas |
 | Segmentación | Líneas y párrafos | Básica |
@@ -813,7 +813,7 @@ Para contribuir, cree una rama de trabajo a partir de main, realice cambios acot
 
 Mientras no exista una publicación específica o una versión archivada con DOI, puede citarse provisionalmente el software a través de su repositorio, identificando el commit empleado. No se atribuye autoría académica individual sin confirmación de los responsables.
 
-> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.2-dev experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
+> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.2 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
 
 Esta referencia es una propuesta provisional, no una cita oficial con DOI. Añada las fuentes metodológicas pertinentes y describa en su manuscrito el estado experimental del software, la unidad de análisis, las reglas de codificación, el procedimiento y las convenciones estadísticas.
 
