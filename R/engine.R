@@ -23,14 +23,14 @@ event_pairs <- function(d,k) {
     ok <- !is.na(j)
     # Do not bridge gaps in the original sequence.
     if (k!=0) for (s in seq_len(abs(k))) {
-      ok <- ok & (d$unit[i]+sign(k)*s %in% d$unit[i])
+      ok <- ok & ((d$unit[i]+sign(k)*s) %in% d$unit[i])
     }
     data.frame(i=i[ok],j=i[j[ok]])
   })
   do.call(rbind,out)
 }
 residual_stats <- function(x,y) {
-  stopifnot(length(x)==length(y))
+  stopifnot(length(x)==length(y),all(is.na(x)|x %in% 0:1),all(is.na(y)|y %in% 0:1))
   ok <- !is.na(x)&!is.na(y)
   x <- x[ok]; y <- y[ok]; n <- length(x)
   a <- sum(x==1 & y==1); b <- sum(x==1 & y==0)
@@ -46,7 +46,7 @@ residual_stats <- function(x,y) {
     sparse=if(n) min(expected,n*px*(1-py),n*(1-px)*py,n*(1-px)*(1-py))<5 else TRUE)
 }
 polar_vector <- function(zp,zr,threshold=1.96) {
-  stopifnot(length(zp)>0,length(zp)==length(zr),is.finite(threshold),threshold>=0)
+  stopifnot(is.numeric(zp),is.numeric(zr),length(zp)>0,length(zp)==length(zr),length(threshold)==1,is.finite(threshold),threshold>=0)
   x <- if(all(is.finite(zp))) sum(zp)/sqrt(length(zp)) else NA_real_
   y <- if(all(is.finite(zr))) sum(zr)/sqrt(length(zr)) else NA_real_
   r <- sqrt(x*x+y*y)
@@ -57,7 +57,7 @@ polar_vector <- function(zp,zr,threshold=1.96) {
              quadrant=q,above_threshold=r>threshold)
 }
 analyze_polar <- function(d,codes,m=5,threshold=1.96) {
-  stopifnot(length(m)==1,is.finite(m),m>=1,m==as.integer(m),m<=100)
+  stopifnot(length(m)==1,is.finite(m),m>=1,m==as.integer(m),m<=100, length(threshold)==1,is.finite(threshold),threshold>=0)
   d <- validate_events(d,codes)
   lags <- c(seq.int(-m,-1),0L,seq_len(m))
   lag_rows <- list(); vectors <- list(); cache <- lapply(lags,function(k) event_pairs(d,k))
