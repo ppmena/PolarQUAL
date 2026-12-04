@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Local SQLite snapshots; not encrypted.
 save_project <- function(path, events, book) {
-  stopifnot(identical(names(book),c("code","definition")))
-  book <- parse_codebook(paste(book$code,book$definition,sep=" | ",collapse="\n"))
+  book <- normalize_book(book)
   events <- validate_events(events,book$code)
+  check_dimensions(events,book)
   if(!"text" %in% names(events)) events$text <- rep("",nrow(events))
   stopifnot(is.character(events$text),!anyNA(events$text),!file.exists(path))
   con <- DBI::dbConnect(RSQLite::SQLite(),path)
@@ -15,7 +15,7 @@ save_project <- function(path, events, book) {
     coding <- do.call(rbind,lapply(book$code,function(code)
       data.frame(sequence=events$sequence,unit=events$unit,code=code,value=as.integer(events[[code]]))))
     DBI::dbWriteTable(con,"coding",coding)
-    DBI::dbWriteTable(con,"manifest",data.frame(schema_version=1L))
+    DBI::dbWriteTable(con,"manifest",data.frame(schema_version=2L))
   })
   success <- TRUE
   invisible(path)
@@ -28,10 +28,9 @@ load_project <- function(path) {
   types <- DBI::dbGetQuery(con,"SELECT name,type FROM sqlite_master")
   stopifnot(all(c("codebook","segments","coding","manifest") %in% types$name[types$type=="table"]))
   manifest <- DBI::dbReadTable(con,"manifest")
-  stopifnot(nrow(manifest)==1,identical(as.integer(manifest$schema_version),1L))
+  stopifnot(nrow(manifest)==1,length(manifest$schema_version)==1,as.integer(manifest$schema_version) %in% c(1L,2L))
   book <- DBI::dbReadTable(con,"codebook")
-  stopifnot(identical(names(book),c("code","definition")))
-  book <- parse_codebook(paste(book$code,book$definition,sep=" | ",collapse="\n"))
+  book <- normalize_book(book)
   d <- DBI::dbReadTable(con,"segments")
   stopifnot(identical(names(d),c("sequence","unit","text")),is.character(d$text),!anyNA(d$text))
   coding <- DBI::dbReadTable(con,"coding")
@@ -47,5 +46,7 @@ load_project <- function(path) {
       identical(as.numeric(z$unit),as.numeric(d$unit)))
     d[[code]] <- z$value
   }
-  list(events=validate_events(d,book$code),book=book)
+  d <- validate_events(d,book$code)
+  check_dimensions(d,book)
+  list(events=d,book=book)
 }
