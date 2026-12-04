@@ -2,20 +2,22 @@
 library(shiny)
 source("R/engine.R",local=TRUE)
 source("R/corpus.R",local=TRUE)
+source("R/dimensions.R",local=TRUE)
+source("R/import.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
-ui <- navbarPage("PolarQUAL 0.2 experimental",
+ui <- navbarPage("PolarQUAL 0.3 experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
     "Version experimental: resultados pendientes de validacion frente a HOISAN/GSEQ. GPL-3.0; sin garantia."),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
-    fileInput("files","Entrevistas TXT",multiple=TRUE,accept=".txt"),
+    fileInput("files","Entrevistas TXT, MD o DOCX",multiple=TRUE,accept=c(".txt",".md",".docx")),
     textInput("seq","Identificador","E01"),
     textAreaInput("raw","Texto: una unidad por linea",rows=8),
     actionButton("add","Agregar entrevista"),
     actionButton("demo","Cargar ejemplo sintetico"),
-    fileInput("csv","Importar matriz CSV codificada",accept=".csv"),
-    textAreaInput("book","Codigo | definicion",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma",rows=6),
+    fileInput("csv","Importar matriz CSV o XLSX codificada",accept=c(".csv",".xlsx")),
+    textAreaInput("book","Código | definición [| dimensión | exclusividad 0/1 | exhaustividad 0/1]",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma",rows=6),
     actionButton("apply_book","Aplicar categorias"),
     downloadButton("save","Guardar matriz CSV"),
     downloadButton("project_save","Guardar proyecto SQLite"),
@@ -56,17 +58,19 @@ server <- function(input,output,session) {
   codes <- reactive({ req(rv$book); rv$book$code })
   invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
   observeEvent(input$apply_book,safe({
-    b <- parse_codebook(input$book)
+    b <- parse_book(input$book)
     if(!is.null(rv$d)) {
       old <- if(is.null(rv$book)) character() else rv$book$code
       removed <- setdiff(old,b$code)
       if(length(removed)) stop("No se permite eliminar categorias existentes en esta version. Exporte primero.")
-      rv$d <- add_codes(rv$d,b$code)
+      d <- add_codes(rv$d,b$code)
+      check_dimensions(d,b)
+      rv$d <- d
     }
     rv$book <- b; invalidate_result()
   }))
   append_docs <- function(d) {
-    if(is.null(rv$book)) rv$book <- parse_codebook(input$book)
+    if(is.null(rv$book)) rv$book <- parse_book(input$book)
     d <- add_codes(d,rv$book$code)
     if(!is.null(rv$d)) {
       if(any(d$sequence %in% rv$d$sequence)) stop("Identificador de entrevista duplicado")
@@ -78,20 +82,17 @@ server <- function(input,output,session) {
   observeEvent(input$files,safe({
     f <- input$files
     d <- do.call(rbind,lapply(seq_len(nrow(f)),function(i) {
-      segment_lines(readLines(f$datapath[i],encoding="UTF-8",warn=FALSE),tools::file_path_sans_ext(f$name[i]))
+      read_interview(f$datapath[i],f$name[i])
     }))
     append_docs(d)
   }))
   observeEvent(input$csv,safe({
-    d <- read.csv(input$csv$datapath,check.names=FALSE,colClasses=c(sequence="character"),na.strings=c("","NA"))
-    b <- parse_codebook(input$book)
-    if(!"text" %in% names(d)) d$text <- rep("",nrow(d))
-    d$text <- as.character(d$text); d$text[is.na(d$text)] <- ""
-    d <- validate_events(d[c("sequence","unit","text",b$code)],b$code)
+    b <- parse_book(input$book)
+    d <- read_event_matrix(input$csv$datapath,input$csv$name,b)
     rv$book <- b; rv$d <- d; invalidate_result()
   }))
   observeEvent(input$demo,{
-    b <- parse_codebook("ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
+    b <- parse_book("ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
     # Deterministic synthetic data, not participant data.
     d <- do.call(rbind,lapply(1:4,function(i) {
       u <- 1:60
@@ -128,6 +129,7 @@ server <- function(input,output,session) {
   observeEvent(input$mark,safe({
     i <- current(); d <- rv$d
     for(c in codes()) d[[c]][i] <- as.integer(c %in% input$present)
+    check_dimensions(d,rv$book)
     rv$d <- d; invalidate_result()
   }))
   observeEvent(input$unknown,safe({
@@ -148,7 +150,7 @@ server <- function(input,output,session) {
   observeEvent(input$project_load,safe({
     p <- load_project(input$project_load$datapath)
     rv$d <- p$events; rv$book <- p$book
-    updateTextAreaInput(session,"book",value=paste(p$book$code,p$book$definition,sep=" | ",collapse="\n"))
+    updateTextAreaInput(session,"book",value=format_book(p$book))
     invalidate_result()
   }))
   observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()); updateSelectInput(session,"target",choices=codes()) })
@@ -166,6 +168,7 @@ server <- function(input,output,session) {
     if(!isTRUE(input$ack)) stop("Confirme la revision de la matriz y el estado experimental.")
     if(anyNA(rv$d[codes()])) stop("Hay unidades sin revisar. Complete la codificacion antes de calcular.")
     if(length(codes())>50) stop("Limite de 50 categorias en esta version")
+    check_dimensions(rv$d,rv$book)
     rv$result <- analyze_polar(rv$d,codes(),input$m,input$threshold)
   }))
   observeEvent(list(input$m,input$threshold),{rv$result <- NULL},ignoreInit=TRUE)
