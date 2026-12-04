@@ -2,8 +2,7 @@
 segment_lines <- function(text,sequence) {
   stopifnot(length(sequence)==1,nzchar(sequence),!is.na(sequence))
   lines <- strsplit(paste(text,collapse="\n"),"\n",fixed=TRUE)[[1]]
-  keep <- nzchar(trimws(lines))
-  data.frame(sequence=sequence,unit=which(keep),text=lines[keep],stringsAsFactors=FALSE)
+  segment_units(lines,sequence)
 }
 parse_codebook <- function(text) {
   lines <- strsplit(text,"\n",fixed=TRUE)[[1]]
@@ -28,4 +27,11 @@ cohen_binary <- function(x,y) {
   po <- mean(x==y); px <- mean(x); py <- mean(y)
   pe <- px*py+(1-px)*(1-py)
   data.frame(n=length(x),agreement=po,kappa=if(pe<1) (po-pe)/(1-pe) else NA_real_)
+}
+
+segment_units <- function(lines,sequence) {
+  stopifnot(length(sequence)==1,!is.na(sequence),nzchar(sequence),is.character(lines),!anyNA(lines))
+  keep <- nzchar(trimws(lines))
+  if(!any(keep)) stop("La entrevista no contiene unidades de texto")
+  data.frame(sequence=rep(sequence,sum(keep)),unit=which(keep),text=lines[keep],stringsAsFactors=FALSE)
 }
