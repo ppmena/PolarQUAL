@@ -5,7 +5,7 @@ Este caso es totalmente ficticio y se ha creado para practicar con PolarQUAL. In
 ## Archivos
 
 - `entrevistas/`: seis archivos TXT, una unidad por línea.
-- `codificacion.md`: libro de códigos en Markdown, importable en Corpus.
+- `codificacion.md`: libro de códigos en Markdown, importable en Categorías.
 - `codificacion_unidades.md`: tabla de revisión que muestra los códigos asignados a cada fragmento. Es una guía legible, no un archivo de importación de codificaciones.
 - `matriz_codificada.csv`: las entrevistas con sus categorías ya asignadas; 1 indica presencia y 0 ausencia revisada.
 - `proyecto_ejemplo.pq`: proyecto ZIP de PolarQUAL que contiene el corpus, los códigos, los parámetros y el análisis calculado.
@@ -14,11 +14,11 @@ Este caso es totalmente ficticio y se ha creado para practicar con PolarQUAL. In
 ## Abrir el proyecto completo
 
 1. Abra una versión de PolarQUAL que admita proyectos de esquema 3 y resultados guardados.
-2. En **Corpus → Abrir proyecto**, seleccione `proyecto_ejemplo.pq`.
+2. En **Inicio → Abrir proyecto guardado**, seleccione `proyecto_ejemplo.pq`.
 3. En **Codificación**, elija una entrevista y una unidad para ver sus códigos.
 4. En **Análisis**, explore la categoría focal y las matrices; el cálculo ya está guardado.
 
-También puede crear un proyecto desde cero, importar primero `codificacion.md` como libro de códigos y luego `matriz_codificada.csv` como matriz codificada. Los TXT sirven para practicar la importación y codificación manual.
+También puede crear un proyecto desde cero, importar primero `codificacion.md` en Categorías y luego `matriz_codificada.csv` en Corpus como matriz codificada. Los TXT sirven para practicar la importación y codificación manual.
 
 ## Parámetros y alcance
 

@@ -181,7 +181,7 @@ Para detenerla, utilice Stop en RStudio o Ctrl+C en la terminal. **Guarde el pro
 La aplicación incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
 
 1. Abra PolarQUAL.
-2. En la pestaña **Corpus**, pulse **Cargar ejemplo sintético**. Esta acción reemplaza el corpus abierto.
+2. En **Inicio → Biblioteca de ejemplos**, pulse **Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
 3. Examine el libro de códigos y la matriz.
 4. En **Codificación**, seleccione una entrevista y una unidad para inspeccionar el texto y sus códigos.
 5. En **Análisis**, deje inicialmente cinco retardos por dirección y el umbral 1,96.
@@ -265,7 +265,7 @@ Un instrumento ad hoc debe estar vinculado a las preguntas de investigación y s
 
 ### 7.1. Formato básico
 
-En **Corpus → Código | definición**, introduzca una categoría por línea:
+En **Categorías → Código | definición**, introduzca una categoría por línea:
 
 ~~~text
 ANS | Expresión explícita de nerviosismo o ansiedad
@@ -545,7 +545,7 @@ Use estos resultados para identificar patrones, contraejemplos y casos discrepan
 
 ### 13.1. Guardar y abrir proyectos
 
-En Corpus, **Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP real con una base `project.sqlite`. Puede abrirlo mediante **Abrir proyecto**; también se admiten las instantáneas SQLite anteriores `.polarqual` y `.sqlite`. Abrir un proyecto sustituye el corpus en memoria.
+En Inicio, **Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP real con una base `project.sqlite`. Puede abrirlo mediante **Abrir proyecto**; también se admiten las instantáneas SQLite anteriores `.polarqual` y `.sqlite`. Si ya hay un corpus, abrir un proyecto pide confirmación antes de sustituirlo.
 
 Para empezar desde cero, seleccione **Nuevo proyecto** y confirme **Crear proyecto vacío**. Guarde antes el proyecto actual si desea conservarlo: la acción borra de la sesión el corpus, los códigos y los resultados.
 
@@ -679,7 +679,7 @@ PolarQUAL/
 
 | Archivo | Responsabilidad |
 |---|---|
-| app.R | Cuatro pestañas Shiny: Corpus, Codificación, Análisis y Acuerdo |
+| app.R | Seis pestañas Shiny: Inicio, Corpus, Categorías, Codificación, Análisis y Acuerdo |
 | R/engine.R | Validación de matrices, formación de pares, residuos, coordenadas y gráficos |
 | R/corpus.R | Segmentación básica, inicialización de códigos, kappa de Cohen |
 | R/dimensions.R | Libro de códigos multidimensional y reglas |
@@ -704,6 +704,9 @@ Rscript tests/test_independent.R
 Rscript tests/test_markdown_book.R
 Rscript tests/test_project_analysis.R
 Rscript tests/test_example_complete.R
+Rscript tests/test_navigation.R
+Rscript tests/test_functional.R
+Rscript tests/test_formats.R
 ~~~
 
 Desde RStudio:
@@ -750,7 +753,7 @@ La literatura de referencia incluida al final orienta este programa de trabajo; 
 - No se ha demostrado equivalencia con HOISAN ni con la retrospectividad genuina.
 - No hay integración de IA, transcripción automática, interfaz bilingüe ni trabajo multiusuario seguro.
 - Los archivos SQLite no están cifrados y los cambios no se guardan automáticamente.
-- Las acciones de cargar ejemplo, matriz o proyecto pueden reemplazar el estado actual. Guarde primero.
+- Cargar un ejemplo, una matriz o un proyecto pide confirmación si ya hay un corpus o categorías aplicadas. La importación de matrices utiliza las categorías aplicadas; aplique los cambios del editor antes de importar. Guarde primero si desea conservar el trabajo actual.
 
 ## 18. Privacidad y reproducibilidad
 

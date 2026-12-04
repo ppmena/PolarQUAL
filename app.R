@@ -13,22 +13,43 @@ options(shiny.maxRequestSize=20*1024^2)
 ui <- navbarPage("PolarQUAL 0.4.2 experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
     "Version experimental: validacion metodologica completa pendiente. GPL-3.0; sin garantia."),
+  tabPanel("Inicio",fluidPage(
+    h2("Bienvenido a PolarQUAL"),
+    p("Cree un proyecto, abra uno guardado o explore un ejemplo de la biblioteca."),
+    fluidRow(column(4,wellPanel(h3("Proyecto"),
+      actionButton("new_project","Crear proyecto nuevo"),
+      fileInput("project_load","Abrir proyecto guardado",accept=c(".pq",".polarqual",".sqlite")),
+      downloadButton("project_save","Guardar proyecto .pq"),
+      helpText("Incluye corpus, categorías y resultados disponibles. Contiene datos sin cifrar."))),
+      column(4,wellPanel(h3("Biblioteca de ejemplos"),
+        p("Datos sintéticos para explorar la aplicación."),
+        actionButton("demo","Cargar ejemplo breve"), br(), br(),
+        actionButton("example_complete","Cargar ejemplo completo"),
+        helpText("El ejemplo completo incluye seis entrevistas, categorías y resultados guardados."))),
+      column(4,wellPanel(h3("Su proyecto"),textOutput("project_status"),
+        h4("Pasos"),tags$ol(tags$li("Importe entrevistas en Corpus."),
+          tags$li("Defina o importe categorías."),tags$li("Codifique las unidades."),
+          tags$li("Calcule y guarde los resultados.")))))) ),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
     fileInput("files","Entrevistas TXT, MD o DOCX",multiple=TRUE,accept=c(".txt",".md",".docx")),
+    helpText("Los archivos se añaden al corpus. Cada línea no vacía es una unidad."),
+    h4("Añadir texto manualmente"),
     textInput("seq","Identificador","E01"),
     textAreaInput("raw","Texto: una unidad por linea",rows=8),
-    actionButton("add","Agregar entrevista"),
-    actionButton("demo","Cargar ejemplo sintetico"),
-    actionButton("new_project","Nuevo proyecto"),
-    fileInput("csv","Importar matriz CSV o XLSX codificada",accept=c(".csv",".xlsx")),
-    fileInput("book_md","Importar libro de codigos Markdown (.md)",accept=c(".md",".markdown")),
+    actionButton("add","Agregar entrevista"), tags$hr(),
+    fileInput("csv","Importar matriz ya codificada (CSV o XLSX)",accept=c(".csv",".xlsx")),
+    helpText("La matriz sustituye el corpus actual; prepare antes las categorías."),
+    downloadButton("save","Descargar matriz CSV")
+  ),mainPanel(h3("Entrevistas y unidades"),
+    p("Vista previa de hasta 100 unidades. NA indica que la categoría no se ha revisado."),
+    tableOutput("preview")))),
+  tabPanel("Categorías",sidebarLayout(sidebarPanel(
+    fileInput("book_md","Importar libro de códigos Markdown (.md)",accept=c(".md",".markdown")),
     textAreaInput("book","Código | definición [| dimensión | exclusividad 0/1 | exhaustividad 0/1]",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma",rows=6),
-    actionButton("apply_book","Aplicar categorias"),
-    downloadButton("save","Guardar matriz CSV"),
-    downloadButton("project_save","Guardar proyecto .pq"),
-    fileInput("project_load","Abrir proyecto (reemplaza el corpus actual)",accept=c(".pq",".polarqual",".sqlite")),
-    helpText("El proyecto contiene texto y códigos sin cifrar. Guárdelo en un lugar privado.")
-  ),mainPanel(h3("Corpus y libro de codigos"),tableOutput("book_view"),tableOutput("preview")))),
+    actionButton("apply_book","Aplicar categorías"),
+    helpText("Una categoría por línea; las dimensiones y restricciones son opcionales.")
+  ),mainPanel(h3("Libro de categorías"),
+    p("Importe un libro Markdown o edite la lista y pulse Aplicar categorías."),tableOutput("book_view")))),
   tabPanel("Codificacion",sidebarLayout(sidebarPanel(
     selectInput("sequence","Entrevista",choices=NULL),
     selectInput("unit","Unidad",choices=NULL),
@@ -58,20 +79,54 @@ ui <- navbarPage("PolarQUAL 0.4.2 experimental",
   ),mainPanel(helpText("CSV con sequence, unit y categorias binarias. Se exige coincidencia exacta de unidades."),tableOutput("agreement_table"))))
 )
 server <- function(input,output,session) {
-  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL)
+  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL,pending=NULL)
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
   invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; rv$restore_target <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
+  replace_state <- function(p) {
+    invalidate_result()
+    rv$d <- p$events; rv$book <- p$book
+    updateTextAreaInput(session,"book",value=format_book(p$book))
+    if(!is.null(p$settings)) {
+      same <- isTRUE(all.equal(isolate(input$m),p$settings$m)) &&
+              isTRUE(all.equal(isolate(input$threshold),p$settings$threshold))
+      if(!same) rv$restore_target <- p$settings
+      updateNumericInput(session,"m",value=p$settings$m,max=max(20,p$settings$m))
+      updateNumericInput(session,"threshold",value=p$settings$threshold)
+    }
+    rv$result <- p$result; rv$agreement <- p$agreement
+  }
+  request_replace <- function(p) {
+    if(is.null(rv$d) && is.null(rv$book)) replace_state(p) else {
+      rv$pending <- p
+      showModal(modalDialog(title="Sustituir el proyecto actual",
+        "Esta acción sustituirá el corpus, las categorías y los resultados de la sesión. Guarde el proyecto actual antes si desea conservarlo.",
+        footer=tagList(actionButton("cancel_replace","Cancelar"),actionButton("confirm_replace","Sustituir"))))
+    }
+  }
+  observeEvent(input$cancel_replace,{ rv$pending <- NULL; removeModal() })
+  observeEvent(input$confirm_replace,{
+    req(rv$pending); p <- rv$pending; rv$pending <- NULL
+    replace_state(p); removeModal()
+  })
+  output$project_status <- renderText({
+    if(is.null(rv$d)) return("Todavía no hay entrevistas cargadas.")
+    paste(length(unique(rv$d$sequence)),"entrevistas |",nrow(rv$d),"unidades |",
+      if(is.null(rv$book)) 0 else nrow(rv$book),"categorías |",
+      if(is.null(rv$result)) "sin análisis guardado" else "análisis disponible")
+  })
   observeEvent(input$new_project,{
     showModal(modalDialog(title="Nuevo proyecto",
       "Se borraran de la sesion el corpus, los codigos y los resultados actuales. Guarda el proyecto antes si deseas conservarlos.",
       footer=tagList(modalButton("Cancelar"),actionButton("confirm_new_project","Crear proyecto vacio"))))
   })
   observeEvent(input$confirm_new_project,{
-    rv$d <- NULL; rv$book <- NULL; invalidate_result()
+    rv$d <- NULL; rv$book <- NULL; rv$pending <- NULL; invalidate_result()
     updateTextInput(session,"seq",value="E01")
     updateTextAreaInput(session,"raw",value="")
     updateTextAreaInput(session,"book",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
+    updateNumericInput(session,"m",value=5,max=20)
+    updateNumericInput(session,"threshold",value=1.96)
     removeModal()
   })
   apply_book <- function(b) {
@@ -113,9 +168,9 @@ server <- function(input,output,session) {
     append_docs(d)
   }))
   observeEvent(input$csv,safe({
-    b <- parse_book(input$book)
+    b <- if(is.null(rv$book)) parse_book(input$book) else rv$book
     d <- read_event_matrix(input$csv$datapath,input$csv$name,b)
-    rv$book <- b; rv$d <- d; invalidate_result()
+    request_replace(list(events=d,book=b,result=NULL,settings=NULL,agreement=NULL))
   }))
   observeEvent(input$demo,{
     b <- parse_book("ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
@@ -125,10 +180,11 @@ server <- function(input,output,session) {
       data.frame(sequence=paste0("SIM",i),unit=u,text=paste("Unidad sintetica",u),
         ANS=as.integer((u+i)%%7<3),APO=as.integer((u+i+1)%%7<3),CAL=as.integer((u+i)%%5<2))
     }))
-    rv$book <- b; rv$d <- d
-    updateTextAreaInput(session,"book",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
-    invalidate_result()
+    request_replace(list(events=d,book=b,result=NULL,settings=NULL,agreement=NULL))
   })
+  observeEvent(input$example_complete,safe({
+    request_replace(load_project(file.path("examples","caso_completo","proyecto_ejemplo.pq")))
+  }))
   observe({
     req(rv$d)
     choices <- unique(rv$d$sequence)
@@ -176,18 +232,7 @@ server <- function(input,output,session) {
       settings=list(m=input$m,threshold=input$threshold),agreement=rv$agreement)
   })
   observeEvent(input$project_load,safe({
-    p <- load_project(input$project_load$datapath)
-    invalidate_result()
-    rv$d <- p$events; rv$book <- p$book
-    updateTextAreaInput(session,"book",value=format_book(p$book))
-    if(!is.null(p$settings)) {
-      same <- isTRUE(all.equal(isolate(input$m),p$settings$m)) &&
-              isTRUE(all.equal(isolate(input$threshold),p$settings$threshold))
-      if(!same) rv$restore_target <- p$settings
-      updateNumericInput(session,"m",value=p$settings$m,max=max(20,p$settings$m))
-      updateNumericInput(session,"threshold",value=p$settings$threshold)
-    }
-    rv$result <- p$result; rv$agreement <- p$agreement
+    request_replace(load_project(input$project_load$datapath))
   }))
   observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()); updateSelectInput(session,"target",choices=codes()) })
   trace_data <- reactive({
@@ -237,6 +282,7 @@ server <- function(input,output,session) {
     writeLines(c(capture.output(dput(rv$result$configuration)),capture.output(sessionInfo())),file.path(dir,"configuration.txt"))
     zip::zipr(file,list.files(dir,full.names=TRUE))
   })
+  observeEvent(list(input$a,input$b),{ rv$agreement <- NULL },ignoreInit=TRUE)
   observeEvent(input$agreement,safe({
     req(input$a,input$b,rv$book)
     read <- function(f) validate_events(read.csv(f$datapath,check.names=FALSE,colClasses=c(sequence="character")),codes())

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## En desarrollo
+
+- Reorganiza la aplicación en Inicio, Corpus y Categorías; incorpora la biblioteca de ejemplos y la confirmación al sustituir el trabajo.
+- Corrige la importación de matrices para usar el libro de categorías aplicado y descarta el acuerdo anterior al cambiar los archivos de codificadores.
+- Restablece los parámetros de análisis al crear un proyecto nuevo.
+- Añade pruebas funcionales de los flujos Shiny, formatos y entradas inválidas a la integración continua.
+
 ## 0.4.2 experimental
 
 - Conserva en los proyectos `.pq` los retardos, el umbral y, cuando existen, los resultados del análisis y del acuerdo entre codificadores. Restaura matrices desde los vectores guardados y mantiene la lectura de proyectos anteriores.
