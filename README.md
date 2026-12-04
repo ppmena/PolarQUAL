@@ -4,12 +4,14 @@
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.3%20experimental-amber)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.0%20experimental-amber)
 ![Lenguaje](https://img.shields.io/badge/lenguaje-R-276DC3)
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-**Versión actual:** 0.3 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
+**Versión actual:** 0.4.0 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
+
+Esta versión incorpora proyectos `.pq` en formato ZIP, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y los [ejemplos de entrevistas y códigos](examples/).
 
 > **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
 
@@ -85,7 +87,7 @@ La elección de las unidades, la definición de categorías y la interpretación
 
 **Implementado** significa que existe código para la funcionalidad; no equivale a pruebas superadas o a validación científica.
 
-| Módulo | Funcionalidad | Estado en 0.3 |
+| Módulo | Funcionalidad | Estado en 0.4.0 |
 |---|---|---|
 | Corpus | Importación de TXT, Markdown y DOCX simple | Implementado, sin pruebas de ejecución confirmadas |
 | Segmentación | Líneas y párrafos | Básica |
@@ -101,7 +103,7 @@ La elección de las unidades, la definición de categorías y la interpretación
 | Matrices | Todas las parejas focal-condicionada | Implementado |
 | Visualización | Mapa vectorial para una focal | Implementado |
 | Trazabilidad | Recuperación de pares de fragmentos por retardo | Implementado |
-| Persistencia | Instantáneas SQLite del corpus y códigos | Implementado |
+| Persistencia | Proyectos .pq (ZIP con instantánea SQLite) | Implementado |
 | Exportación | CSV y ZIP de resultados | Implementado |
 | Validación científica | Comparación con HOISAN/GSEQ | Pendiente |
 | Consenso y auditoría | Historial multiusuario, versiones de codificación | Pendiente |
@@ -176,7 +178,7 @@ Para detenerla, utilice Stop en RStudio o Ctrl+C en la terminal. **Guarde el pro
 
 ## 5. Tutorial de inicio rápido
 
-La versión 0.3 incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
+La aplicación incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
 
 1. Abra PolarQUAL.
 2. En la pestaña **Corpus**, pulse **Cargar ejemplo sintético**. Esta acción reemplaza el corpus abierto.
@@ -187,7 +189,7 @@ La versión 0.3 incorpora un ejemplo determinista con cuatro secuencias sintéti
 7. Pulse **Calcular**.
 8. Seleccione ANS como categoría focal y consulte los vectores, matrices y retardos.
 9. Seleccione APO como condicionada y un retardo para recuperar los pares discursivos.
-10. Descargue los resultados ZIP o guarde el proyecto SQLite.
+10. Descargue los resultados ZIP o guarde el proyecto `.pq`.
 
 El ejemplo está diseñado para ejercitar la interfaz, no para demostrar significación estadística ni validar la técnica.
 
@@ -203,7 +205,8 @@ El ejemplo está diseñado para ejercitar la interfaz, no para demostrar signifi
 | Texto pegado | Una unidad por línea con identificador elegido por el investigador |
 | CSV | Matriz codificada, separada por comas |
 | XLSX | Matriz codificada en primera hoja |
-| .polarqual / .sqlite | Instantánea de proyecto compatible |
+| .pq | Proyecto ZIP con instantánea SQLite |
+| .polarqual / .sqlite | Instantánea SQLite anterior compatible |
 
 No se admite todavía PDF, audio, vídeo, transcripción automática, SRT/VTT ni intercambio nativo SDIS/GSEQ.
 
@@ -272,6 +275,16 @@ CAL | Expresión explícita de calma o tranquilidad
 
 Pulse **Aplicar categorías**.
 
+También puede seleccionar **Importar libro de códigos Markdown (.md)**. Se admite una tabla Markdown con las columnas `Código` y `Definición` y, opcionalmente, las tres columnas `Dimensión`, `Exclusividad` y `Exhaustividad` juntas. Las reglas aceptan `0`/`1` o `no`/`sí`. Otra opción es una lista de líneas `- CODIGO | definición`, con los cinco campos cuando se incluyen dimensiones. El archivo describe el libro de códigos; no asigna automáticamente códigos a los fragmentos. Las categorías nuevas se crean como `NA`. Se permite sustituir categorías existentes que están completamente sin revisar; si una categoría eliminada ya contiene valores `0` o `1`, la importación se rechaza para preservar la codificación.
+
+```markdown
+| Código | Definición | Dimensión | Exclusividad | Exhaustividad |
+| --- | --- | --- | --- | --- |
+| ANS | Ansiedad | Emoción | 1 | 1 |
+| CAL | Calma | Emoción | 1 | 1 |
+| OTR | Otra emoción o ninguna | Emoción | 1 | 1 |
+```
+
 El identificador de código comienza por una letra ASCII y puede contener letras, números y guiones bajos. Es único; los nombres sequence, unit y text están reservados. Las definiciones no pueden contener barras verticales ni saltos de línea. La interfaz admite acentos en las definiciones y dimensiones.
 
 ### 7.2. Formato multidimensional
@@ -301,7 +314,7 @@ Todos los códigos de una misma dimensión deben compartir las mismas reglas. Un
 
 El código OTR del ejemplo es una decisión ilustrativa del instrumento, no una categoría obligatoria universal. La exclusividad no debe imponerse cuando el discurso contiene simultáneamente varios contenidos válidos.
 
-La versión actual permite añadir categorías, pero impide eliminar códigos existentes desde el editor cuando hay datos. Las nuevas columnas se inicializan como NA y exigen revisión.
+La versión actual permite añadir categorías y quitar las que estén completamente sin revisar. Impide eliminar códigos que ya tengan valores registrados; las nuevas columnas se inicializan como NA y exigen revisión.
 
 ### 7.3. Manual de codificación recomendado
 
@@ -532,7 +545,9 @@ Use estos resultados para identificar patrones, contraejemplos y casos discrepan
 
 ### 13.1. Guardar y abrir proyectos
 
-En Corpus, **Guardar proyecto SQLite** descarga un archivo .polarqual. Puede abrirlo posteriormente mediante **Abrir proyecto SQLite**. Esta acción sustituye el corpus en memoria.
+En Corpus, **Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP real con una base `project.sqlite`. Puede abrirlo mediante **Abrir proyecto**; también se admiten las instantáneas SQLite anteriores `.polarqual` y `.sqlite`. Abrir un proyecto sustituye el corpus en memoria.
+
+Para empezar desde cero, seleccione **Nuevo proyecto** y confirme **Crear proyecto vacío**. Guarde antes el proyecto actual si desea conservarlo: la acción borra de la sesión el corpus, los códigos y los resultados.
 
 El esquema actual (versión 2) contiene:
 
@@ -550,7 +565,7 @@ El lector contempla esquemas 1 y 2, con reglas dimensionales por defecto para li
 | Acción | Salida |
 |---|---|
 | Guardar matriz CSV | polarqual-corpus.csv, con texto y codificaciones |
-| Guardar proyecto SQLite | proyecto.polarqual |
+| Guardar proyecto .pq | proyecto.pq |
 | Exportar resultados ZIP | polarqual-resultados.zip |
 | Exportar fragmentos CSV | fragmentos-privados.csv |
 
@@ -625,7 +640,7 @@ grDevices::dev.off()
 Guardar un proyecto en una ruta nueva y recuperarlo:
 
 ~~~r
-ruta <- tempfile(fileext = ".polarqual")
+ruta <- tempfile(fileext = ".pq")
 save_project(ruta, datos, libro)
 recuperado <- load_project(ruta)
 unlink(ruta)
@@ -633,7 +648,7 @@ unlink(ruta)
 
 Para archivos reales, seleccione explícitamente una ruta privada que no exista todavía; save_project no sobrescribe archivos existentes.
 
-Las instrucciones anteriores constituyen ejemplos reproducibles diseñados para la API actual; no se ha comprobado su ejecución en el entorno de desarrollo de este README.
+Los ejemplos muestran la API del motor; las pruebas automatizadas verifican los componentes principales, pero no sustituyen la validación externa.
 
 ## 15. Arquitectura y archivos
 
@@ -664,13 +679,13 @@ PolarQUAL/
 | R/corpus.R | Segmentación básica, inicialización de códigos, kappa de Cohen |
 | R/dimensions.R | Libro de códigos multidimensional y reglas |
 | R/import.R | Lectura de documentos y matrices |
-| R/project.R | Guardado y restauración SQLite |
+| R/project.R | Guardado de proyectos `.pq` y lectura de SQLite anterior |
 | R/retrieval.R | Trazabilidad de pares discursivos |
 | docs/metodologia.md | Especificación estadística experimental |
 | tests/test_engine.R | Pruebas de regresión numéricas y de datos |
 | ROADMAP.md | Plan de desarrollo (puede contener referencias a versiones previas) |
 
-El proyecto todavía no se distribuye como paquete R formal; no dispone de DESCRIPTION/NAMESPACE, renv.lock, instaladores, contenedor ni flujo de integración continua verificado.
+El proyecto todavía no se distribuye como paquete R formal; no dispone de DESCRIPTION/NAMESPACE, renv.lock, instaladores ni contenedor. Tiene una configuración de integración continua para Windows, macOS y Linux; el estado de cada ejecución puede consultarse en [GitHub Actions](https://github.com/ppmena/PolarQUAL/actions).
 
 ## 16. Pruebas y validación científica
 
@@ -680,6 +695,8 @@ Con las dependencias instaladas, ejecute desde la raíz:
 
 ~~~bash
 Rscript tests/test_engine.R
+Rscript tests/test_independent.R
+Rscript tests/test_markdown_book.R
 ~~~
 
 Desde RStudio:
@@ -694,15 +711,15 @@ La comprobación adicional `Rscript tests/test_independent.R` compara 100 tablas
 
 Una primera comparación con GSEQ 5.1.23 mostró coincidencia, dentro del redondeo de la exportación, para las frecuencias y residuos de los retardos −5 a −1 y +1 a +5 de un caso sintético. El procedimiento, las salidas y sus límites se describen en [Validación exploratoria con GSEQ](docs/validacion-gseq.md). La equivalencia general y la comparación con HOISAN siguen pendientes.
 
-**Estado:** ambas baterías y la carga de Shiny se han ejecutado correctamente en Windows con R 4.3.1. No se ha medido la cobertura ni realizado la validación externa.
+**Estado:** las baterías y la carga de Shiny se han ejecutado correctamente en Windows con R 4.3.1. Existe una comparación externa limitada con GSEQ para un caso sintético; no se ha medido la cobertura ni demostrado la equivalencia general.
 
 ### 16.2. Plan de validación
 
 | Nivel | Comprobación | Estado |
 |---|---|---|
-| V1 | Casos manuales y pruebas de regresión | Pruebas escritas; ejecución pendiente |
+| V1 | Casos manuales y pruebas de regresión | Superadas localmente; cobertura no medida |
 | V2 | Pruebas de importación DOCX/XLSX y sesiones Shiny | Pendiente |
-| V3 | Contraste de frecuencias y residuos con GSEQ | Pendiente |
+| V3 | Contraste de frecuencias y residuos con GSEQ | Parcial: un caso sintético, retardos −5 a −1 y +1 a +5 |
 | V4 | Contraste de Zsum, radios, ángulos y cuadrantes con HOISAN | Pendiente |
 | V5 | Verificación explícita de retrospectividad genuina y tipos de registro | Pendiente |
 | V6 | Casos publicados de observación indirecta y corpus de referencia autorizados | Pendiente |
@@ -761,7 +778,7 @@ Para reproducir un análisis, conserve la instantánea del proyecto, el archivo 
 | No aparece un vector | Revisar márgenes constantes, falta de pares, huecos y retardos no estimables |
 | Faltan fragmentos | Verificar que la matriz incluye text y que la focal/condicionada y el retardo son correctos |
 | Excel altera identificadores | Importar identificadores como texto |
-| No se abre un proyecto | Verificar que sea un SQLite de PolarQUAL con esquema compatible |
+| No se abre un proyecto | Verificar que sea un archivo `.pq` válido o un SQLite anterior con esquema compatible |
 | Se perdió una sesión | Restaurar la última instantánea guardada; no existe autoguardado |
 
 Si persiste un problema, abra un [issue](https://github.com/ppmena/PolarQUAL/issues) con los pasos, el mensaje de error, la versión de R y un ejemplo sintético mínimo. No adjunte datos sensibles.
@@ -789,7 +806,7 @@ Para contribuir, cree una rama de trabajo a partir de main, realice cambios acot
 
 Mientras no exista una publicación específica o una versión archivada con DOI, puede citarse provisionalmente el software a través de su repositorio, identificando el commit empleado. No se atribuye autoría académica individual sin confirmación de los responsables.
 
-> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.3 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
+> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.0 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
 
 Esta referencia es una propuesta provisional, no una cita oficial con DOI. Añada las fuentes metodológicas pertinentes y describa en su manuscrito el estado experimental del software, la unidad de análisis, las reglas de codificación, el procedimiento y las convenciones estadísticas.
 

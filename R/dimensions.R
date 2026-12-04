@@ -37,6 +37,80 @@ parse_book <- function(text) {
   }))
   normalize_book(b)
 }
+
+# Import a Markdown codebook, not coded interview units.
+parse_markdown_book <- function(text) {
+  stopifnot(is.character(text),length(text)==1L,!is.na(text))
+  lines <- trimws(strsplit(text,"\n",fixed=TRUE)[[1]])
+  lines <- sub("\r$","",lines)
+  split_row <- function(line) {
+    line <- trimws(line)
+    line <- sub("^\\|", "", line)
+    line <- sub("\\|$", "", line)
+    trimws(strsplit(line,"|",fixed=TRUE)[[1]])
+  }
+  separator <- function(line) {
+    fields <- split_row(line)
+    length(fields)>=2L && all(grepl("^:?-{3,}:?$",fields))
+  }
+  sep <- which(vapply(lines,separator,logical(1)))
+  if(length(sep)>1L) stop("El Markdown debe contener una unica tabla de codigos")
+  normalize_heading <- function(x) {
+    x <- iconv(x,from="UTF-8",to="ASCII//TRANSLIT",sub="")
+    gsub("[^a-z]","",tolower(x))
+  }
+  flag <- function(x) {
+    raw <- tolower(trimws(x))
+    if(raw %in% c("0","1")) return(raw)
+    x <- normalize_heading(x)
+    ifelse(x %in% c("si","yes","true"),"1",
+      ifelse(x %in% c("no","false"),"0",x))
+  }
+  if(length(sep)==1L) {
+    if(sep[1]<=1L) stop("La tabla necesita encabezados")
+    headers <- normalize_heading(split_row(lines[sep[1]-1L]))
+    standard <- list(code=c("codigo","code"),definition=c("definicion","descripcion","definition"),
+                     dimension=c("dimension"),exclusive=c("exclusividad","exclusive"),
+                     exhaustive=c("exhaustividad","exhaustive"))
+    indexes <- vapply(standard,function(names) {
+      hits <- which(headers %in% names)
+      if(length(hits)>1L) stop("Encabezados duplicados en la tabla")
+      if(length(hits)) hits else NA_integer_
+    },integer(1))
+    if(anyNA(indexes[c("code","definition")])) stop("La tabla requiere columnas Codigo y Definicion")
+    if(any(!is.na(indexes[c("dimension","exclusive","exhaustive")])) &&
+       anyNA(indexes[c("dimension","exclusive","exhaustive")]))
+      stop("Incluya las tres columnas Dimension, Exclusividad y Exhaustividad")
+    after <- if(sep[1]<length(lines)) seq.int(sep[1]+1L,length(lines)) else integer()
+    take <- character()
+    for(i in after) {
+      if(!nzchar(lines[i])||!grepl("|",lines[i],fixed=TRUE)) break
+      take <- c(take,lines[i])
+    }
+    if(!length(take)) stop("La tabla no contiene categorias")
+    parts <- lapply(take,split_row)
+    if(any(lengths(parts)!=length(headers))) stop("Una fila tiene un numero de columnas incorrecto")
+    records <- lapply(parts,function(p) {
+      code <- gsub("^`|`$","",p[indexes["code"]])
+      if(is.na(indexes["dimension"])) c(code,p[indexes["definition"]],"","0","0") else
+        c(code,p[indexes["definition"]],p[indexes["dimension"]],
+          flag(p[indexes["exclusive"]]),flag(p[indexes["exhaustive"]]))
+    })
+  } else {
+    candidates <- lines[nzchar(lines) & !grepl("^#",lines) & grepl("|",lines,fixed=TRUE)]
+    candidates <- sub("^[-*+]\\s+","",candidates,perl=TRUE)
+    if(!length(candidates)) stop("No se encontraron categorias en el Markdown")
+    records <- lapply(candidates,function(line) {
+      p <- split_row(line)
+      if(!length(p) %in% c(2L,5L)) stop("Cada categoria debe tener 2 o 5 campos")
+      p[1] <- gsub("^`|`$","",p[1])
+      if(length(p)==2L) c(p,"","0","0") else c(p[1:3],flag(p[4]),flag(p[5]))
+    })
+  }
+  values <- do.call(rbind,records)
+  colnames(values) <- c("code","definition","dimension","exclusive","exhaustive")
+  normalize_book(as.data.frame(values,stringsAsFactors=FALSE))
+}
 format_book <- function(b) {
   b <- normalize_book(b)
   paste(vapply(seq_len(nrow(b)),function(i) {

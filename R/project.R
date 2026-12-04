@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Local SQLite snapshots; not encrypted.
-save_project <- function(path, events, book) {
+# Project archives contain a SQLite snapshot and are not encrypted.
+save_project_sqlite <- function(path, events, book) {
   book <- normalize_book(book)
   events <- validate_events(events,book$code)
   check_dimensions(events,book)
@@ -20,7 +20,7 @@ save_project <- function(path, events, book) {
   success <- TRUE
   invisible(path)
 }
-load_project <- function(path) {
+load_project_sqlite <- function(path) {
   stopifnot(file.exists(path))
   con <- DBI::dbConnect(RSQLite::SQLite(),path,flags=RSQLite::SQLITE_RO)
   on.exit(DBI::dbDisconnect(con),add=TRUE)
@@ -49,4 +49,36 @@ load_project <- function(path) {
   d <- validate_events(d,book$code)
   check_dimensions(d,book)
   list(events=d,book=book)
+}
+
+save_project <- function(path, events, book) {
+  stopifnot(length(path)==1,!file.exists(path))
+  dir <- tempfile("polarqual-project-")
+  dir.create(dir)
+  on.exit(unlink(dir,recursive=TRUE),add=TRUE)
+  save_project_sqlite(file.path(dir,"project.sqlite"),events,book)
+  success <- FALSE
+  on.exit(if(!success && file.exists(path)) unlink(path),add=TRUE)
+  zip::zipr(zipfile=path,files="project.sqlite",root=dir)
+  success <- TRUE
+  invisible(path)
+}
+
+load_project <- function(path) {
+  stopifnot(length(path)==1,file.exists(path))
+  con <- file(path,"rb")
+  signature <- tryCatch(readBin(con,"raw",n=16),finally=close(con))
+  sqlite_signature <- c(charToRaw("SQLite format 3"),as.raw(0))
+  if(identical(signature,sqlite_signature)) return(load_project_sqlite(path))
+  if(length(signature)<4L || !identical(signature[1:4],as.raw(c(0x50,0x4b,0x03,0x04))))
+    stop("El archivo no es un proyecto PQ o SQLite compatible")
+  entries <- utils::unzip(path,list=TRUE)
+  if(nrow(entries)!=1L || entries$Name[1]!="project.sqlite" ||
+     is.na(entries$Length[1]) || entries$Length[1]>100*1024^2)
+    stop("El archivo PQ debe contener una unica base project.sqlite de hasta 100 MB")
+  dir <- tempfile("polarqual-load-")
+  dir.create(dir)
+  on.exit(unlink(dir,recursive=TRUE),add=TRUE)
+  utils::unzip(path,files="project.sqlite",exdir=dir)
+  load_project_sqlite(file.path(dir,"project.sqlite"))
 }

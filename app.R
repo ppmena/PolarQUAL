@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Windows may start under the C locale when inherited locale settings are invalid.
+if(.Platform$OS.type=="windows" && identical(Sys.getlocale("LC_CTYPE"),"C"))
+  suppressWarnings(try(Sys.setlocale("LC_CTYPE",".UTF-8"),silent=TRUE))
 library(shiny)
 source("R/engine.R",local=TRUE)
 source("R/corpus.R",local=TRUE)
@@ -7,21 +10,23 @@ source("R/import.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
-ui <- navbarPage("PolarQUAL 0.3 experimental",
+ui <- navbarPage("PolarQUAL 0.4.0 experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
-    "Version experimental: resultados pendientes de validacion frente a HOISAN/GSEQ. GPL-3.0; sin garantia."),
+    "Version experimental: validacion metodologica completa pendiente. GPL-3.0; sin garantia."),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
     fileInput("files","Entrevistas TXT, MD o DOCX",multiple=TRUE,accept=c(".txt",".md",".docx")),
     textInput("seq","Identificador","E01"),
     textAreaInput("raw","Texto: una unidad por linea",rows=8),
     actionButton("add","Agregar entrevista"),
     actionButton("demo","Cargar ejemplo sintetico"),
+    actionButton("new_project","Nuevo proyecto"),
     fileInput("csv","Importar matriz CSV o XLSX codificada",accept=c(".csv",".xlsx")),
+    fileInput("book_md","Importar libro de codigos Markdown (.md)",accept=c(".md",".markdown")),
     textAreaInput("book","Código | definición [| dimensión | exclusividad 0/1 | exhaustividad 0/1]",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma",rows=6),
     actionButton("apply_book","Aplicar categorias"),
     downloadButton("save","Guardar matriz CSV"),
-    downloadButton("project_save","Guardar proyecto SQLite"),
-    fileInput("project_load","Abrir proyecto SQLite (reemplaza el corpus actual)",accept=c(".polarqual",".sqlite")),
+    downloadButton("project_save","Guardar proyecto .pq"),
+    fileInput("project_load","Abrir proyecto (reemplaza el corpus actual)",accept=c(".pq",".polarqual",".sqlite")),
     helpText("El proyecto contiene texto y códigos sin cifrar. Guárdelo en un lugar privado.")
   ),mainPanel(h3("Corpus y libro de codigos"),tableOutput("book_view"),tableOutput("preview")))),
   tabPanel("Codificacion",sidebarLayout(sidebarPanel(
@@ -57,17 +62,38 @@ server <- function(input,output,session) {
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
   invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
-  observeEvent(input$apply_book,safe({
-    b <- parse_book(input$book)
+  observeEvent(input$new_project,{
+    showModal(modalDialog(title="Nuevo proyecto",
+      "Se borraran de la sesion el corpus, los codigos y los resultados actuales. Guarda el proyecto antes si deseas conservarlos.",
+      footer=tagList(modalButton("Cancelar"),actionButton("confirm_new_project","Crear proyecto vacio"))))
+  })
+  observeEvent(input$confirm_new_project,{
+    rv$d <- NULL; rv$book <- NULL; invalidate_result()
+    updateTextInput(session,"seq",value="E01")
+    updateTextAreaInput(session,"raw",value="")
+    updateTextAreaInput(session,"book",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma")
+    removeModal()
+  })
+  apply_book <- function(b) {
     if(!is.null(rv$d)) {
       old <- if(is.null(rv$book)) character() else rv$book$code
       removed <- setdiff(old,b$code)
-      if(length(removed)) stop("No se permite eliminar categorias existentes en esta version. Exporte primero.")
-      d <- add_codes(rv$d,b$code)
+      if(length(removed) && any(!is.na(as.matrix(rv$d[,removed,drop=FALSE]))))
+        stop("No se pueden eliminar categorias con codificaciones guardadas. Conservelas en el archivo Markdown o cree un proyecto nuevo.")
+      d <- rv$d[,setdiff(names(rv$d),removed),drop=FALSE]
+      d <- add_codes(d,b$code)
       check_dimensions(d,b)
       rv$d <- d
     }
     rv$book <- b; invalidate_result()
+  }
+  observeEvent(input$apply_book,safe({ apply_book(parse_book(input$book)) }))
+  observeEvent(input$book_md,safe({
+    lines <- readLines(input$book_md$datapath,encoding="UTF-8",warn=FALSE)
+    b <- parse_markdown_book(paste(lines,collapse="\n"))
+    apply_book(b)
+    updateTextAreaInput(session,"book",value=format_book(b))
+    showNotification(paste("Libro importado:",nrow(b),"categorias"),type="message")
   }))
   append_docs <- function(d) {
     if(is.null(rv$book)) rv$book <- parse_book(input$book)
@@ -144,7 +170,7 @@ server <- function(input,output,session) {
   output$save <- downloadHandler(filename=function() "polarqual-corpus.csv",content=function(file) {
     req(rv$d); write.csv(rv$d,file,row.names=FALSE,na="NA",fileEncoding="UTF-8")
   })
-  output$project_save <- downloadHandler(filename=function() "proyecto.polarqual",content=function(file) {
+  output$project_save <- downloadHandler(filename=function() "proyecto.pq",content=function(file) {
     req(rv$d,rv$book); save_project(file,rv$d,rv$book)
   })
   observeEvent(input$project_load,safe({
