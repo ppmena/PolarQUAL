@@ -9,3 +9,6 @@
 private/
 projects/
 exports/
+work/
+.r-library/
+.Renviron

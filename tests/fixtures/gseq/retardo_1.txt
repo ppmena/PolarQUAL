@@ -1,0 +1,10 @@
+session	Given	Target	JNTF	EXPF	CONP	RSDL	ADJR	PVAL
+pooled	A	A	6	11,92	0,19	-5,92	-2,82	0,00
+pooled	A	B	13	10,33	0,42	2,67	1,31	0,19
+pooled	A	C	12	8,74	0,39	3,26	1,67	0,09
+pooled	B	A	14	10,00	0,54	4,00	1,97	0,05
+pooled	B	B	3	8,67	0,12	-5,67	-2,89	0,00
+pooled	B	C	9	7,33	0,35	1,67	0,89	0,37
+pooled	C	A	10	8,08	0,48	1,92	1,01	0,31
+pooled	C	B	10	7,00	0,48	3,00	1,62	0,10
+pooled	C	C	1	5,92	0,05	-4,92	-2,79	0,01
