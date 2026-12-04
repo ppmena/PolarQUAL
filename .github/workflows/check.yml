@@ -21,5 +21,7 @@ jobs:
         run: Rscript -e 'install.packages(c("shiny","zip","DBI","RSQLite","officer","readxl"), repos="https://cloud.r-project.org")'
       - name: Core regression tests
         run: Rscript tests/test_engine.R
+      - name: Independent numerical checks
+        run: Rscript tests/test_independent.R
       - name: Check Shiny application can load
         run: Rscript -e 'stopifnot(inherits(source("app.R")$value,"shiny.appobj"))'

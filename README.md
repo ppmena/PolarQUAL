@@ -11,7 +11,7 @@ Software científico libre y de código abierto para organizar entrevistas trans
 
 **Versión actual:** 0.3 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
 
-> **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. Las pruebas están escritas, pero su ejecución y la validación externa siguen pendientes. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
+> **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
 
 [Descargar código fuente ZIP](https://github.com/ppmena/PolarQUAL/archive/refs/heads/main.zip) · [Código fuente](https://github.com/ppmena/PolarQUAL) · [Metodología](docs/metodologia.md) · [Hoja de ruta](ROADMAP.md) · [Comunicar errores](https://github.com/ppmena/PolarQUAL/issues)
 
@@ -690,7 +690,9 @@ source("tests/test_engine.R")
 
 El script contiene comprobaciones de residuos calculados manualmente, denominadores degenerados, valores ausentes, límites entre entrevistas, huecos, signos y cuadrantes, Zsum, umbral estricto, acuerdo, SQLite, recuperación de pares, reglas dimensionales y lectura CSV.
 
-**Estado:** las pruebas han sido escritas, no se informa de una ejecución exitosa ni de cobertura medida. No confundir la existencia de pruebas con su superación.
+La comprobación adicional `Rscript tests/test_independent.R` compara 100 tablas de contingencia con los residuos estandarizados de `chisq.test`, contrasta la enumeración de pares con un procedimiento independiente y verifica un vector polar calculado manualmente. Estas comprobaciones no sustituyen la comparación externa con HOISAN o GSEQ.
+
+**Estado:** ambas baterías y la carga de Shiny se han ejecutado correctamente en Windows con R 4.3.1. No se ha medido la cobertura ni realizado la validación externa.
 
 ### 16.2. Plan de validación
 
