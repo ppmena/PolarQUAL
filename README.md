@@ -412,7 +412,7 @@ La probabilidad condicionada de T dado F es $a/(a+b)$, cuando el denominador es 
 
 ### 10.2. Residuos ajustados
 
-Para la celda de presencia conjunta se utiliza el residuo ajustado:
+Para la celda de presencia conjunta se utiliza el residuo ajustado (Haberman, 1973):
 
 $$
 Z=\frac{a-E}{\sqrt{E(1-p_F)(1-p_T)}}
@@ -479,6 +479,8 @@ Los vectores con X=0 o Y=0 se etiquetan como Axis; no se asigna un cuadrante arb
 El umbral inicial es 1,96 y la aplicación marca `above_threshold = TRUE` cuando el radio es estrictamente mayor que dicho valor. Puede modificarse antes de calcular.
 
 El umbral es **descriptivo y convencional**, no un valor p calibrado para el radio. La combinación de residuos y la distribución del radio no justifican automáticamente interpretar 1,96 como significación conjunta al 5 %. Aun bajo dos coordenadas normales estándar independientes, el radio no sigue una normal estándar. El motor no calcula valores p ajustados, permutaciones ni intervalos de confianza.
+
+Rodríguez Medina et al. (2026) han propuesto una corrección explícita del umbral clásico. Si X e Y son normales estándar independientes bajo la hipótesis nula, r sigue una distribución de Rayleigh y el valor crítico para α = 0,05 es √χ²(2; 0,95) ≈ 2,4477; con 1,96, la tasa teórica de falsos positivos es aproximadamente 14,6 %. Este hallazgo es prioritario para el desarrollo. En la interfaz actual puede introducirse 2,4477 como umbral descriptivo de sensibilidad, pero no se garantiza que los Zsum calculados satisfagan los supuestos de independencia y normalidad. No se ha modificado el valor inicial del programa ni implementado una prueba inferencial calibrada.
 
 ### 11.5. Ejemplo aritmético independiente
 
@@ -811,9 +813,13 @@ Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational an
 
 El Khayat, M., Rivero, M., & Anguera, M. T. (2024). Being a Pakistani mother in Catalonia: A mixed methods study. *Frontiers in Psychology, 15*, Article 1386029. https://doi.org/10.3389/fpsyg.2024.1386029
 
-Gorospe Egaña, G., & Anguera Argilaga, M. T. (2000). Modificación de la técnica clásica de coordenadas polares mediante un desarrollo distinto de la retrospectividad: Aplicación al tenis. *Psicothema, 12*(Suplemento), 279–282. https://reunido.uniovi.es/index.php/PST/article/view/7691
+Gorospe Egaña, G., & Anguera Argilaga, M. T. (2000). Modificación de la técnica clásica de coordenadas polares mediante un desarrollo distinto de la retrospectividad: Aplicación al tenis. *Psicothema, 12*(Supl. 2), 279–282. https://reunido.uniovi.es/index.php/PST/article/view/7691
 
-Hernández Mendo, A., López López, J. A., Castellano Paulís, J., Morales Sánchez, V., & Pastrana Brincones, J. L. (2012). HOISAN 1.2: Programa informático para uso en metodología observacional. *Cuadernos de Psicología del Deporte, 12*(1), 55–78. https://doi.org/10.4321/S1578-84232012000100006
+Haberman, S. J. (1973). The analysis of residuals in cross-classified tables. *Biometrics, 29*(1), 205–220. https://doi.org/10.2307/2529686
+
+Hernández Mendo, A., López López, J. A., Castellano Paulis, J., Morales Sánchez, V., & Pastrana Brincones, J. L. (2012). HOISAN 1.2: Programa informático para uso en metodología observacional. *Cuadernos de Psicología del Deporte, 12*(1), 55–78. https://doi.org/10.4321/S1578-84232012000100006
+
+Rodríguez Medina, J., Arias, B., & Hernández-Mendo, A. (2026). Análisis de coordenadas polares en metodología observacional: Corrección del umbral crítico e impacto en el error tipo I. *Cuadernos de Psicología del Deporte, 26*(1), 147–161. https://doi.org/10.6018/cpd.691181
 
 Sackett, G. P. (1980). Lag sequential analysis as a data reduction technique in social interaction research. In D. B. Sawin, R. C. Hawkins, L. O. Walker, & J. H. Penticuff (Eds.), *Exceptional infant: Psychosocial risks in infant-environment transactions* (pp. 300–340). Brunner/Mazel.
 
@@ -824,7 +830,9 @@ Sackett, G. P. (1980). Lag sequential analysis as a data reduction technique in 
 | Observación indirecta y cuantitización | Anguera et al. (2018, 2020) | Corpus, dimensiones, codificación |
 | Concordancia | Cohen (1960) | cohen_binary |
 | Análisis secuencial | Sackett (1980); Bakeman y Quera (2011) | event_pairs, residual_stats |
+| Residuos ajustados | Haberman (1973) | residual_stats |
 | Combinación de estadísticos | Cochran (1954); Sackett (1980) | polar_vector |
+| Corrección del umbral y error tipo I | Rodríguez Medina et al. (2026) | Revisión inferencial prioritaria, pendiente |
 | Retrospectividad genuina | Anguera (1997); Gorospe Egaña y Anguera Argilaga (2000) | Referencia para validación pendiente |
 | Software de contraste | Hernández Mendo et al. (2012) | Validación externa pendiente |
 | Aplicaciones discursivas | El Khayat et al. (2024); Bonilla R. et al. (2024); Arias-Pujol y Anguera (2020) | Diseño del flujo QUAL–QUAN–QUAL |
