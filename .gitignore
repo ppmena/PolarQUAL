@@ -1,0 +1,11 @@
+*.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.sqlite
+*.sqlite-*
+*.db
+*.polarqual
+private/
+projects/
+exports/
