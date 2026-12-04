@@ -2,8 +2,10 @@
 library(shiny)
 source("R/engine.R",local=TRUE)
 source("R/corpus.R",local=TRUE)
+source("R/project.R",local=TRUE)
+source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
-ui <- navbarPage("PolarQUAL 0.1",
+ui <- navbarPage("PolarQUAL 0.2 experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
     "Version experimental: resultados pendientes de validacion frente a HOISAN/GSEQ. GPL-3.0; sin garantia."),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
@@ -15,7 +17,10 @@ ui <- navbarPage("PolarQUAL 0.1",
     fileInput("csv","Importar matriz CSV codificada",accept=".csv"),
     textAreaInput("book","Codigo | definicion",value="ANS | Ansiedad\nAPO | Apoyo social\nCAL | Calma",rows=6),
     actionButton("apply_book","Aplicar categorias"),
-    downloadButton("save","Guardar matriz CSV")
+    downloadButton("save","Guardar matriz CSV"),
+    downloadButton("project_save","Guardar proyecto SQLite"),
+    fileInput("project_load","Abrir proyecto SQLite (reemplaza el corpus actual)",accept=c(".polarqual",".sqlite")),
+    helpText("El proyecto contiene texto y códigos sin cifrar. Guárdelo en un lugar privado.")
   ),mainPanel(h3("Corpus y libro de codigos"),tableOutput("book_view"),tableOutput("preview")))),
   tabPanel("Codificacion",sidebarLayout(sidebarPanel(
     selectInput("sequence","Entrevista",choices=NULL),
@@ -35,7 +40,10 @@ ui <- navbarPage("PolarQUAL 0.1",
     downloadButton("export","Exportar resultados ZIP")
   ),mainPanel(h3("Resultados"),textOutput("status"),plotOutput("polar",height="500px"),
     h4("Vectores"),tableOutput("vectors"),h4("Matriz"),tableOutput("matrix"),
-    h4("Retardos"),tableOutput("lags")))),
+    h4("Retardos"),tableOutput("lags"),
+    h4("Recuperar fragmentos"),selectInput("target","Categoría condicionada",choices=NULL),
+    numericInput("trace_lag","Retardo",1,min=-20,max=20,step=1),
+    tableOutput("trace"), downloadButton("trace_save","Exportar fragmentos CSV")))),
   tabPanel("Acuerdo",sidebarLayout(sidebarPanel(
     fileInput("a","Matriz codificador A"),
     fileInput("b","Matriz codificador B"),
@@ -46,7 +54,7 @@ server <- function(input,output,session) {
   rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL)
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
-  invalidate_result <- function() { rv$result <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
+  invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
   observeEvent(input$apply_book,safe({
     b <- parse_codebook(input$book)
     if(!is.null(rv$d)) {
@@ -77,8 +85,9 @@ server <- function(input,output,session) {
   observeEvent(input$csv,safe({
     d <- read.csv(input$csv$datapath,check.names=FALSE,colClasses=c(sequence="character"),na.strings=c("","NA"))
     b <- parse_codebook(input$book)
-    if(!"text" %in% names(d)) d$text <- ""
-    d <- validate_events(d,b$code)
+    if(!"text" %in% names(d)) d$text <- rep("",nrow(d))
+    d$text <- as.character(d$text); d$text[is.na(d$text)] <- ""
+    d <- validate_events(d[c("sequence","unit","text",b$code)],b$code)
     rv$book <- b; rv$d <- d; invalidate_result()
   }))
   observeEvent(input$demo,{
@@ -133,7 +142,25 @@ server <- function(input,output,session) {
   output$save <- downloadHandler(filename=function() "polarqual-corpus.csv",content=function(file) {
     req(rv$d); write.csv(rv$d,file,row.names=FALSE,na="NA",fileEncoding="UTF-8")
   })
-  observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()) })
+  output$project_save <- downloadHandler(filename=function() "proyecto.polarqual",content=function(file) {
+    req(rv$d,rv$book); save_project(file,rv$d,rv$book)
+  })
+  observeEvent(input$project_load,safe({
+    p <- load_project(input$project_load$datapath)
+    rv$d <- p$events; rv$book <- p$book
+    updateTextAreaInput(session,"book",value=paste(p$book$code,p$book$definition,sep=" | ",collapse="\n"))
+    invalidate_result()
+  }))
+  observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()); updateSelectInput(session,"target",choices=codes()) })
+  trace_data <- reactive({
+    req(rv$result,rv$d,input$focal,input$target)
+    validate(need(abs(input$trace_lag)<=rv$result$configuration$m,"Retardo fuera del análisis"))
+    retrieve_pairs(rv$d,codes(),input$focal,input$target,input$trace_lag)
+  })
+  output$trace <- renderTable(head(trace_data(),100))
+  output$trace_save <- downloadHandler(filename=function() "fragmentos-privados.csv",content=function(file) {
+    write.csv(trace_data(),file,row.names=FALSE,fileEncoding="UTF-8")
+  })
   observeEvent(input$run,safe({
     req(rv$d,rv$book)
     if(!isTRUE(input$ack)) stop("Confirme la revision de la matriz y el estado experimental.")
