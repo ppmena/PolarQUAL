@@ -10,7 +10,7 @@ source("R/import.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
-ui <- navbarPage("PolarQUAL 0.4.0 experimental",
+ui <- navbarPage("PolarQUAL 0.4.1 experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
     "Version experimental: validacion metodologica completa pendiente. GPL-3.0; sin garantia."),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(

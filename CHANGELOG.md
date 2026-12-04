@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.4.1 experimental
+
+- Añade bibliotecas de sistema necesarias para instalar dependencias de R en el flujo de Linux y comprueba que la instalación haya tenido éxito. La ejecución multiplataforma queda pendiente de confirmación en GitHub Actions.
+
 ## 0.4.0 experimental
 
 - Guarda proyectos `.pq` como archivos ZIP que contienen una instantánea SQLite. Los proyectos SQLite anteriores `.polarqual` y `.sqlite` siguen siendo compatibles.

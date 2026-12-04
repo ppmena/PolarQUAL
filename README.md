@@ -4,12 +4,12 @@
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.0%20experimental-amber)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.1%20experimental-amber)
 ![Lenguaje](https://img.shields.io/badge/lenguaje-R-276DC3)
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-**Versión actual:** 0.4.0 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
+**Versión actual:** 0.4.1 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
 
 Esta versión incorpora proyectos `.pq` en formato ZIP, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y los [ejemplos de entrevistas y códigos](examples/).
 
@@ -87,7 +87,7 @@ La elección de las unidades, la definición de categorías y la interpretación
 
 **Implementado** significa que existe código para la funcionalidad; no equivale a pruebas superadas o a validación científica.
 
-| Módulo | Funcionalidad | Estado en 0.4.0 |
+| Módulo | Funcionalidad | Estado en 0.4.1 |
 |---|---|---|
 | Corpus | Importación de TXT, Markdown y DOCX simple | Implementado, sin pruebas de ejecución confirmadas |
 | Segmentación | Líneas y párrafos | Básica |
@@ -806,7 +806,7 @@ Para contribuir, cree una rama de trabajo a partir de main, realice cambios acot
 
 Mientras no exista una publicación específica o una versión archivada con DOI, puede citarse provisionalmente el software a través de su repositorio, identificando el commit empleado. No se atribuye autoría académica individual sin confirmación de los responsables.
 
-> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.0 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
+> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.1 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
 
 Esta referencia es una propuesta provisional, no una cita oficial con DOI. Añada las fuentes metodológicas pertinentes y describa en su manuscrito el estado experimental del software, la unidad de análisis, las reglas de codificación, el procedimiento y las convenciones estadísticas.
 

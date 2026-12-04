@@ -1,6 +1,6 @@
 # Roadmap
 
-## 0.4.0 experimental
+## 0.4.1 experimental
 - Núcleo R para pares binarios y vectores.
 - Shiny local: TXT, segmentación por líneas, libro de códigos, codificación manual, CSV, acuerdo por código, matrices y exportaciones.
 - Instantáneas SQLite y recuperación de pares discursivos.
