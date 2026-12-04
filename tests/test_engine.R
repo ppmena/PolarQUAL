@@ -1,0 +1,31 @@
+source("R/engine.R")
+source("R/corpus.R")
+eq <- function(a,b) stopifnot(isTRUE(all.equal(a,b,tolerance=1e-10)))
+# Manual contingency: a=30,b=10,c=10,d=50; E=16; denominator=2.4.
+s <- residual_stats(c(rep(1,40),rep(0,60)),c(rep(1,30),rep(0,10),rep(1,10),rep(0,50)))
+eq(s$expected,16); eq(s$z,14/2.4); eq(s$p_cond,.75)
+stopifnot(is.na(residual_stats(rep(1,4),c(0,1,0,1))$z))
+eq(residual_stats(c(1,NA,0),c(1,1,0))$missing,1)
+d <- data.frame(sequence=c("A","A","A","B","B"),unit=c(1,2,4,1,2),X=c(1,0,1,0,1),Y=c(0,1,0,1,0))
+p <- event_pairs(d,1); eq(nrow(p),2L); stopifnot(all(d$sequence[p$i]==d$sequence[p$j]))
+eq(nrow(event_pairs(d,2)),0L)
+eq(nrow(event_pairs(d,-1)),2L)
+eq(nrow(event_pairs(d,0)),5L)
+for (q in c("I","II","III","IV")) {
+  x <- if(q %in% c("I","IV")) 3 else -3
+  y <- if(q %in% c("I","II")) 4 else -4
+  v <- polar_vector(x,y)
+  eq(v$radius,5); eq(v$quadrant,q)
+}
+eq(polar_vector(c(1,1,1,1),c(-1,-1,-1,-1))$prospective,2)
+stopifnot(is.na(polar_vector(c(NA,1),c(1,1))$radius))
+stopifnot(is.na(polar_vector(0,0)$angle))
+eq(polar_vector(0,1.96)$above_threshold,FALSE)
+a <- analyze_polar(d,c("X","Y"),m=1)
+eq(nrow(a$lags),12L); eq(nrow(a$vectors),4L)
+eq(a$matrices$retrospective,t(a$matrices$prospective))
+eq(cohen_binary(c(0,1,1,0),c(0,1,1,0))$kappa,1)
+eq(cohen_binary(c(0,1,1,0),c(1,0,0,1))$kappa,-1)
+eq(segment_lines(c("a","","b"),"E")$unit,c(1L,3L))
+stopifnot(inherits(try(validate_events(rbind(d,d),c("X","Y")),silent=TRUE),"try-error"))
+cat("Core numerical and boundary checks passed\n")
