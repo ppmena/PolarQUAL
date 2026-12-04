@@ -1,11 +1,12 @@
 # Roadmap
 
-## 0.4.1 experimental
+## 0.4.2-dev experimental
 - Núcleo R para pares binarios y vectores.
 - Shiny local: TXT, segmentación por líneas, libro de códigos, codificación manual, CSV, acuerdo por código, matrices y exportaciones.
 - Instantáneas SQLite y recuperación de pares discursivos.
 - Proyectos `.pq` como ZIP, lectura de instantáneas anteriores y reinicio confirmado.
 - Importación de libros de códigos Markdown con dimensiones y reglas.
+- Persistencia de parámetros y resultados de análisis en proyectos `.pq` y ejemplo completo reproducible.
 - Contraste parcial con GSEQ para un caso sintético y retardos de −5 a −1 y +1 a +5.
 
 ## Pendiente

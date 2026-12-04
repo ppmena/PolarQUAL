@@ -10,7 +10,7 @@ source("R/import.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
-ui <- navbarPage("PolarQUAL 0.4.1 experimental",
+ui <- navbarPage("PolarQUAL 0.4.2-dev experimental",
   header=tags$div(style="padding:12px;background:#eef5f5",
     "Version experimental: validacion metodologica completa pendiente. GPL-3.0; sin garantia."),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
@@ -58,10 +58,10 @@ ui <- navbarPage("PolarQUAL 0.4.1 experimental",
   ),mainPanel(helpText("CSV con sequence, unit y categorias binarias. Se exige coincidencia exacta de unidades."),tableOutput("agreement_table"))))
 )
 server <- function(input,output,session) {
-  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL)
+  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL)
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
-  invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
+  invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; rv$restore_target <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
   observeEvent(input$new_project,{
     showModal(modalDialog(title="Nuevo proyecto",
       "Se borraran de la sesion el corpus, los codigos y los resultados actuales. Guarda el proyecto antes si deseas conservarlos.",
@@ -171,13 +171,23 @@ server <- function(input,output,session) {
     req(rv$d); write.csv(rv$d,file,row.names=FALSE,na="NA",fileEncoding="UTF-8")
   })
   output$project_save <- downloadHandler(filename=function() "proyecto.pq",content=function(file) {
-    req(rv$d,rv$book); save_project(file,rv$d,rv$book)
+    req(rv$d,rv$book,input$m,input$threshold)
+    save_project(file,rv$d,rv$book,result=rv$result,
+      settings=list(m=input$m,threshold=input$threshold),agreement=rv$agreement)
   })
   observeEvent(input$project_load,safe({
     p <- load_project(input$project_load$datapath)
+    invalidate_result()
     rv$d <- p$events; rv$book <- p$book
     updateTextAreaInput(session,"book",value=format_book(p$book))
-    invalidate_result()
+    if(!is.null(p$settings)) {
+      same <- isTRUE(all.equal(isolate(input$m),p$settings$m)) &&
+              isTRUE(all.equal(isolate(input$threshold),p$settings$threshold))
+      if(!same) rv$restore_target <- p$settings
+      updateNumericInput(session,"m",value=p$settings$m,max=max(20,p$settings$m))
+      updateNumericInput(session,"threshold",value=p$settings$threshold)
+    }
+    rv$result <- p$result; rv$agreement <- p$agreement
   }))
   observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()); updateSelectInput(session,"target",choices=codes()) })
   trace_data <- reactive({
@@ -197,7 +207,14 @@ server <- function(input,output,session) {
     check_dimensions(rv$d,rv$book)
     rv$result <- analyze_polar(rv$d,codes(),input$m,input$threshold)
   }))
-  observeEvent(list(input$m,input$threshold),{rv$result <- NULL},ignoreInit=TRUE)
+  observeEvent(list(input$m,input$threshold),{
+    if(!is.null(rv$restore_target)) {
+      if(isTRUE(all.equal(input$m,rv$restore_target$m)) &&
+         isTRUE(all.equal(input$threshold,rv$restore_target$threshold))) rv$restore_target <- NULL
+    } else if(!is.null(rv$result) &&
+      (!isTRUE(all.equal(input$m,rv$result$configuration$m)) ||
+       !isTRUE(all.equal(input$threshold,rv$result$configuration$threshold)))) rv$result <- NULL
+  },ignoreInit=TRUE)
   output$status <- renderText({
     req(rv$result)
     paste("Pares focal/condicionada:",nrow(rv$result$vectors),

@@ -30,6 +30,10 @@ jobs:
         run: Rscript tests/test_independent.R
       - name: Markdown codebook import checks
         run: Rscript tests/test_markdown_book.R
+      - name: Project analysis persistence checks
+        run: Rscript tests/test_project_analysis.R
+      - name: Complete example consistency checks
+        run: Rscript tests/test_example_complete.R
       - name: Prepare GSEQ comparison data
         run: Rscript tests/prepare_external_benchmark.R
       - name: Compare GSEQ lag 1

@@ -4,14 +4,14 @@
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.1%20experimental-amber)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.2--dev%20experimental-amber)
 ![Lenguaje](https://img.shields.io/badge/lenguaje-R-276DC3)
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-**Versión actual:** 0.4.1 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español.
+**Versión de desarrollo en `main`:** 0.4.2-dev experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. La versión publicada anterior es [0.4.1 experimental](https://github.com/ppmena/PolarQUAL/releases/tag/v0.4.1).
 
-Esta versión incorpora proyectos `.pq` en formato ZIP, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y los [ejemplos de entrevistas y códigos](examples/).
+Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere esta versión de desarrollo: la versión publicada 0.4.1 no admite proyectos de esquema 3.
 
 > **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
 
@@ -87,7 +87,7 @@ La elección de las unidades, la definición de categorías y la interpretación
 
 **Implementado** significa que existe código para la funcionalidad; no equivale a pruebas superadas o a validación científica.
 
-| Módulo | Funcionalidad | Estado en 0.4.1 |
+| Módulo | Funcionalidad | Estado en 0.4.2-dev |
 |---|---|---|
 | Corpus | Importación de TXT, Markdown y DOCX simple | Implementado, sin pruebas de ejecución confirmadas |
 | Segmentación | Líneas y párrafos | Básica |
@@ -549,7 +549,7 @@ En Corpus, **Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP rea
 
 Para empezar desde cero, seleccione **Nuevo proyecto** y confirme **Crear proyecto vacío**. Guarde antes el proyecto actual si desea conservarlo: la acción borra de la sesión el corpus, los códigos y los resultados.
 
-El esquema actual (versión 2) contiene:
+El esquema actual (versión 3) contiene:
 
 | Tabla | Contenido |
 |---|---|
@@ -557,8 +557,13 @@ El esquema actual (versión 2) contiene:
 | segments | Secuencia, unidad y texto |
 | codebook | Códigos, definiciones, dimensiones y reglas |
 | coding | Codificaciones binarias por unidad y código |
+| analysis_settings | Retardos por dirección y umbral, cuando se guardan desde la interfaz |
+| analysis_configuration, analysis_lags, analysis_vectors | Método, parámetros, tablas por retardo y vectores del último análisis calculado, si existe |
+| agreement_results | Último resultado de acuerdo calculado, si existe |
 
-El lector contempla esquemas 1 y 2, con reglas dimensionales por defecto para libros antiguos. La compatibilidad histórica debe comprobarse mediante pruebas de migración. No se almacenan resultados, configuración analítica, historial de cambios ni documentos originales completos en la instantánea. Recalcule los resultados tras abrir el proyecto y archive por separado la configuración exportada.
+Al abrir un proyecto, se restauran los retardos y el umbral guardados, así como los resultados disponibles; las matrices se reconstruyen a partir de los vectores guardados. Si se cambia un parámetro o la codificación, el análisis queda invalidado y debe volver a calcularse. La selección de categoría, matriz y fragmento es una preferencia de visualización y no se conserva. Los resultados de acuerdo se guardan, pero no los archivos originales de los codificadores.
+
+El lector admite también proyectos de esquemas 1 y 2; estos archivos anteriores no contienen resultados ni parámetros de análisis y deben recalcularse. Los archivos nuevos de esquema 3 pueden no abrirse en versiones anteriores de PolarQUAL. No se almacenan historial de cambios ni documentos originales completos.
 
 ### 13.2. Exportar resultados
 
@@ -697,6 +702,8 @@ Con las dependencias instaladas, ejecute desde la raíz:
 Rscript tests/test_engine.R
 Rscript tests/test_independent.R
 Rscript tests/test_markdown_book.R
+Rscript tests/test_project_analysis.R
+Rscript tests/test_example_complete.R
 ~~~
 
 Desde RStudio:
@@ -761,7 +768,7 @@ Recomendaciones:
 - Registre los retardos, el umbral, las reglas de exclusión y los criterios de interpretación.
 - No publique fragmentos o matrices sin revisar el riesgo de reidentificación.
 
-Para reproducir un análisis, conserve la instantánea del proyecto, el archivo configuration.txt del ZIP y el identificador de commit utilizado.
+Para reproducir un análisis, conserve la instantánea del proyecto, el archivo configuration.txt de la exportación de resultados y el identificador de commit utilizado.
 
 ## 19. Resolución de problemas
 
@@ -806,7 +813,7 @@ Para contribuir, cree una rama de trabajo a partir de main, realice cambios acot
 
 Mientras no exista una publicación específica o una versión archivada con DOI, puede citarse provisionalmente el software a través de su repositorio, identificando el commit empleado. No se atribuye autoría académica individual sin confirmación de los responsables.
 
-> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.1 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
+> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.2-dev experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
 
 Esta referencia es una propuesta provisional, no una cita oficial con DOI. Añada las fuentes metodológicas pertinentes y describa en su manuscrito el estado experimental del software, la unidad de análisis, las reglas de codificación, el procedimiento y las convenciones estadísticas.
 

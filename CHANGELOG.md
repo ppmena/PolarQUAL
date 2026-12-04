@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Conserva en los proyectos `.pq` los retardos, el umbral y, cuando existen, los resultados del análisis y del acuerdo entre codificadores. Restaura matrices desde los vectores guardados y mantiene la lectura de proyectos anteriores.
+- Añade un ejemplo completo ficticio con seis entrevistas, libro de códigos, matriz codificada y proyecto `.pq` con análisis guardado.
+
 ## 0.4.1 experimental
 
 - Añade bibliotecas de sistema necesarias para instalar dependencias de R en el flujo de Linux y comprueba que la instalación haya tenido éxito. La ejecución multiplataforma queda pendiente de confirmación en GitHub Actions.
@@ -13,4 +18,4 @@
 - Añade ejemplos sintéticos de entrevista y libros de códigos, y pruebas de importación, persistencia y conservación de datos.
 - Documenta una comparación limitada con GSEQ para un conjunto sintético; las frecuencias y residuos coinciden para retardos −5 a −1 y +1 a +5 dentro del redondeo de GSEQ.
 
-Esta versión es experimental. No se ha demostrado la equivalencia general con GSEQ o HOISAN, ni la retrospectividad genuina. Los proyectos no almacenan todavía resultados ni configuración del análisis; deben recalcularse al abrirlos.
+Esta versión es experimental. No se ha demostrado la equivalencia general con GSEQ o HOISAN, ni la retrospectividad genuina. En la versión 0.4.0, los proyectos no almacenaban los resultados ni la configuración del análisis.
