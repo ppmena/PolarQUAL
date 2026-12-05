@@ -1,5 +1,9 @@
 # PolarQUAL
 
+[Español](README.md) | [English](README.en.md)
+
+**[▶ Abrir la aplicación PolarQUAL en Posit Connect Cloud](https://01a24714-a48e-4a3e-240b-40b11ae92222.share.connect.posit.cloud/)**
+
 **Qualitative and Mixed Methods Polar Coordinate Analysis**
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
@@ -756,7 +760,7 @@ Una primera comparación con GSEQ 5.1.23 mostró coincidencia, dentro del redond
 | Nivel | Comprobación | Estado |
 |---|---|---|
 | V1 | Casos manuales y pruebas de regresión | Superadas localmente; cobertura no medida |
-| V2 | Pruebas de importación DOCX/XLSX y sesiones Shiny | Pendiente |
+| V2 | Pruebas de importación DOCX/XLSX y sesiones Shiny | Ejecutadas localmente; cobertura no medida |
 | V3 | Contraste de frecuencias y residuos con GSEQ | Parcial: un caso sintético, retardos −5 a −1 y +1 a +5 |
 | V4 | Contraste de Zsum, radios, ángulos y cuadrantes con HOISAN | Pendiente |
 | V5 | Verificación explícita de retrospectividad genuina y tipos de registro | Pendiente |
@@ -779,7 +783,7 @@ La literatura de referencia incluida al final orienta este programa de trabajo; 
 - Los residuos de tablas agrupadas no ajustan la heterogeneidad de participantes.
 - No hay inferencia calibrada, correcciones por multiplicidad o estimaciones de incertidumbre.
 - No se ha demostrado equivalencia con HOISAN ni con la retrospectividad genuina.
-- No hay integración de IA, transcripción automática, interfaz bilingüe ni trabajo multiusuario seguro.
+- No hay integración de IA, transcripción automática ni trabajo multiusuario seguro. La interfaz está disponible en español e inglés.
 - Los archivos SQLite no están cifrados y los cambios no se guardan automáticamente.
 - Cargar un ejemplo, una matriz o un proyecto pide confirmación si ya hay un corpus o categorías aplicadas. La importación de matrices utiliza las categorías aplicadas; aplique los cambios del editor antes de importar. Guarde primero si desea conservar el trabajo actual.
 
@@ -826,14 +830,14 @@ Si persiste un problema, abra un [issue](https://github.com/ppmena/PolarQUAL/iss
 El trabajo prioritario es la validación metodológica del motor, antes de añadir extensiones inferenciales.
 
 1. Ejecutar y ampliar las pruebas automatizadas.
-2. Incorporar integración continua en GitHub Actions.
+2. Mantener y ampliar la integración continua en GitHub Actions.
 3. Preparar conjuntos de referencia públicos o sintéticos y comparación HOISAN/GSEQ.
 4. Mejorar segmentación, gestión de hablantes y conservación de documentos originales.
 5. Implementar gestión multiobservador, discrepancias y consenso.
 6. Incorporar auditoría, versiones y metadatos de investigación.
 7. Añadir comparación de grupos, redes y análisis de sensibilidad.
 8. Estudiar modelos nulos y permutaciones que respeten las secuencias; no asumir intercambiabilidad indiscriminada.
-9. Incorporar informes reproducibles, empaquetado y documentación bilingüe.
+9. Ampliar los informes reproducibles, el empaquetado y la documentación bilingüe.
 10. Evaluar IA local opcional bajo revisión humana.
 
 Se aceptan propuestas metodológicas, casos sintéticos, mejoras de documentación, correcciones y pruebas. Toda modificación estadística debería aportar referencias, supuestos, casos de prueba y criterios de aceptación.
