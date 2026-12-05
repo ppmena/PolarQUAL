@@ -18,7 +18,7 @@ Este caso es totalmente ficticio y se ha creado para practicar con PolarQUAL. In
 3. En **Codificación**, elija una entrevista y una unidad para ver sus códigos.
 4. En **Análisis**, explore la categoría focal y las matrices; el cálculo ya está guardado.
 
-También puede crear un proyecto desde cero, importar primero `codificacion.md` en Categorías y luego `matriz_codificada.csv` en Corpus como matriz codificada. Los TXT sirven para practicar la importación y codificación manual.
+También puede crear un proyecto desde cero, importar primero `codificacion.md` en Categorías y luego `matriz_codificada.csv` en Codificación como matriz codificada. Los TXT sirven para practicar la importación y codificación manual.
 
 ## Parámetros y alcance
 

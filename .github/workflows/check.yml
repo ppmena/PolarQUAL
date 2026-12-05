@@ -38,6 +38,8 @@ jobs:
         run: Rscript tests/test_formats.R
       - name: Interview metadata and partial project checks
         run: Rscript tests/test_interview_metadata.R
+      - name: Analysis readiness checks
+        run: Rscript tests/test_analysis_readiness.R
       - name: Navigation and replacement checks
         run: Rscript tests/test_navigation.R
       - name: Complete example consistency checks

@@ -183,7 +183,7 @@ Para detenerla, utilice Stop en RStudio o Ctrl+C en la terminal. **Guarde el pro
 La aplicación incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
 
 1. Abra PolarQUAL.
-2. En **Biblioteca → Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
+2. En **Proyecto → Biblioteca → Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
 3. Examine el libro de códigos y la matriz.
 4. En **Codificación**, seleccione una entrevista y una unidad para inspeccionar el texto y sus códigos.
 5. En **Análisis**, deje inicialmente cinco retardos por dirección y el umbral 1,96.
@@ -239,7 +239,7 @@ Lugar: Sala 1
 Mi hermana me ayuda a organizar las actividades.
 ~~~
 
-Consulte [una entrevista de ejemplo con cabecera](examples/entrevista_con_cabecera.md). En **Corpus → Datos de la entrevista** se pueden revisar y editar los campos; pulse **Guardar cabecera** y después guarde el `.pq`. Evite datos identificativos innecesarios: el proyecto no está cifrado. El formato es una lista simple de campos de una línea, no admite estructuras YAML anidadas.
+Consulte [una entrevista de ejemplo con cabecera](examples/entrevista_con_cabecera.md). En **Entrevista → Corpus → Datos de la entrevista** se pueden revisar y editar los campos; pulse **Guardar cabecera** y después guarde el `.pq`. Evite datos identificativos innecesarios: el proyecto no está cifrado. El formato es una lista simple de campos de una línea, no admite estructuras YAML anidadas.
 
 Cada archivo recibe como identificador de secuencia su nombre sin extensión. Use nombres únicos, como E01.txt y E02.txt. En texto pegado, indique el identificador de forma explícita.
 
@@ -249,7 +249,7 @@ Revise las preguntas del entrevistador, intervenciones, silencios y cortes antes
 
 ### 6.3. Importación de una matriz ya codificada
 
-La estructura de CSV o XLSX es:
+En **Codificación**, utilice **Importar matriz ya codificada**. La estructura de CSV o XLSX es:
 
 | Columna | Requisito |
 |---|---|
@@ -347,6 +347,8 @@ Mantenga externamente un manual con:
 
 PolarQUAL almacena una definición breve, dimensión y reglas; aún no dispone de un manual estructurado, jerarquía profunda ni historial de versiones.
 
+En **Proyecto → Opciones** se puede elegir español o inglés. La preferencia se guarda en el navegador; los textos y categorías aportados por el usuario se conservan en su idioma original. Cada área incluye un botón de ayuda contextual y el menú **Ayuda** contiene la guía general.
+
 ## 8. Codificación y cuantitización
 
 En **Codificación**:
@@ -376,7 +378,7 @@ Una matriz con tres categorías y cuatro unidades puede ser:
 | E01 | 3 | 0 | 1 | 1 |
 | E01 | 4 | 0 | 0 | 1 |
 
-La interfaz bloquea el análisis mientras queden NA en cualquier categoría. El motor de R admite datos desconocidos y excluye los pares afectados de sus respectivos recuentos; esta diferencia debe documentarse cuando se use el motor directamente.
+En Análisis se muestra una guía y la lista completa de unidades con categorías pendientes (entrevista, número, fragmento y códigos sin revisar). La interfaz bloquea el análisis mientras queden NA en cualquier categoría; complete esas unidades en Codificación. No se eliminan unidades automáticamente, porque hacerlo podría cambiar la secuencia y los retardos. El motor de R admite datos desconocidos y excluye los pares afectados de sus respectivos recuentos; esta diferencia debe documentarse cuando se use el motor directamente.
 
 ## 9. Control de calidad del dato
 
@@ -700,7 +702,7 @@ PolarQUAL/
 
 | Archivo | Responsabilidad |
 |---|---|
-| app.R | Menús Proyecto y Biblioteca y áreas Resumen, Corpus, Categorías, Codificación, Análisis y Acuerdo |
+| app.R | Menús Proyecto y Entrevista; áreas Categorías, Codificación, Análisis y Acuerdo; ayudas contextual y general |
 | R/engine.R | Validación de matrices, formación de pares, residuos, coordenadas y gráficos |
 | R/corpus.R | Segmentación básica, inicialización de códigos, kappa de Cohen |
 | R/dimensions.R | Libro de códigos multidimensional y reglas |
@@ -729,6 +731,7 @@ Rscript tests/test_navigation.R
 Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
+Rscript tests/test_analysis_readiness.R
 ~~~
 
 Desde RStudio:

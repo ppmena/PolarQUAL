@@ -82,11 +82,12 @@ analyze_polar <- function(d,codes,m=5,threshold=1.96) {
   list(lags=do.call(rbind,lag_rows),vectors=v,matrices=matrices,
        configuration=list(m=m,threshold=threshold,method="pooled binary pair residuals; unvalidated"))
 }
-plot_polar <- function(v,focal,threshold=1.96) {
+plot_polar <- function(v,focal,threshold=1.96,language="es") {
   v <- v[v$focal==focal & is.finite(v$radius),,drop=FALSE]
   lim <- max(c(2.5,threshold,v$radius))*1.18
   plot(0,0,type="n",xlim=c(-lim,lim),ylim=c(-lim,lim),asp=1,
-       xlab="Zsum prospectivo",ylab="Zsum retrospectivo",main=focal)
+       xlab=if(identical(language,"en")) "Prospective Zsum" else "Zsum prospectivo",
+       ylab=if(identical(language,"en")) "Retrospective Zsum" else "Zsum retrospectivo",main=focal)
   abline(h=0,v=0,col="grey70")
   theta <- seq(0,2*pi,length.out=361)
   lines(threshold*cos(theta),threshold*sin(theta),lty=2,col="grey50")

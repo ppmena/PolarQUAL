@@ -28,24 +28,38 @@ ui <- navbarPage("PolarQUAL",id="workspace",
       .dropdown-menu > .bslib-nav-item { display:block; }
       .dropdown-menu > .bslib-nav-item > a { display:block; padding:8px 20px; color:#263642; white-space:nowrap; }
       .dropdown-menu > .bslib-nav-item > a:hover, .dropdown-menu > .bslib-nav-item > a:focus { text-decoration:none; background:#e9f1f3; }
+      .pq-library summary { cursor:pointer; padding:8px 20px; color:#263642; list-style:none; }
+      .pq-library summary::-webkit-details-marker { display:none; }
+      .pq-library summary:hover, .pq-library summary:focus { background:#e9f1f3; }
+      .pq-library summary::after { content:' ▸'; }
+      .pq-library[open] summary::after { content:' ▾'; }
+      .pq-library ul { list-style:none; padding:0 0 0 16px; margin:0; }
+      .pq-library ul a { display:block; padding:7px 20px; color:#263642; white-space:nowrap; }
+      .pq-library ul a:hover, .pq-library ul a:focus { text-decoration:none; background:#e9f1f3; }
       .pq-notice { padding:7px 15px; background:#e5eff0; font-size:12px; color:#405860; }
       .pq-summary { background:#fff; border:1px solid #d5dfe3; border-radius:4px; padding:20px; margin-top:18px; }
       .well { background:#fff; border:1px solid #d5dfe3; box-shadow:none; }
     "))),
+    tags$script(src="i18n.js"),
     tags$div(class="pq-notice","Versión experimental: validación metodológica completa pendiente. GPL-3.0; sin garantía.")),
   navbarMenu("Proyecto",
     bslib::nav_item(actionLink("new_project","Nuevo proyecto")),
     bslib::nav_item(actionLink("open_project","Abrir proyecto…")),
-    bslib::nav_item(downloadLink("project_save","Guardar proyecto .pq…"))),
-  navbarMenu("Biblioteca",
-    bslib::nav_item(actionLink("demo","Cargar ejemplo breve")),
-    bslib::nav_item(actionLink("example_complete","Cargar ejemplo completo"))),
-  tabPanel("Resumen",fluidPage(
-    div(class="pq-summary",h2("Proyecto actual"),textOutput("project_status"),
-      p("Utilice Proyecto para crear, abrir o guardar un archivo .pq. Biblioteca contiene ejemplos sintéticos."),
-      p("Continúe en Corpus, Categorías, Codificación o Análisis mediante la barra superior."),
-      helpText("El archivo de proyecto incluye los datos disponibles y no está cifrado.")) )),
+    bslib::nav_item(downloadLink("project_save","Guardar proyecto .pq…")),
+    bslib::nav_item(actionLink("open_options","Opciones…")),
+    bslib::nav_item(tags$details(class="pq-library",
+      tags$summary(onclick="event.stopPropagation()","Biblioteca"),
+      tags$ul(tags$li(actionLink("demo","Cargar ejemplo breve")),
+              tags$li(actionLink("example_complete","Cargar ejemplo completo")))))),
+  navbarMenu("Entrevista",
+    tabPanel("Resumen",fluidPage(
+      div(class="pq-summary",h2("Proyecto actual"),textOutput("project_status"),
+        p("Utilice Proyecto para crear, abrir o guardar un archivo .pq. La biblioteca de ejemplos está en Proyecto."),
+        p("Continúe en Entrevista, Categorías, Codificación o Análisis mediante la barra superior."),
+        helpText("El archivo de proyecto incluye los datos disponibles y no está cifrado."),
+        actionButton("help_resumen","Ayuda de esta vista")) )),
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
+    actionButton("help_corpus","Ayuda de entrevistas"), tags$hr(),
     fileInput("files","Entrevistas TXT, MD o DOCX",multiple=TRUE,accept=c(".txt",".md",".docx")),
     helpText("Los archivos se añaden al corpus. Cada línea no vacía es una unidad."),
     h4("Añadir texto manualmente"),
@@ -57,56 +71,144 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     textAreaInput("meta_edit","Cabecera: un campo por línea (Campo: valor)",rows=5,
       placeholder="Entrevistado: P01\nEntrevistador: Investigador\nFecha: 2026-01-01"),
     actionButton("save_metadata","Guardar cabecera"),
-    helpText("Estos datos se guardan en el proyecto; no son unidades de análisis."), tags$hr(),
-    fileInput("csv","Importar matriz ya codificada (CSV o XLSX)",accept=c(".csv",".xlsx")),
-    helpText("La matriz sustituye el corpus actual; prepare antes las categorías."),
-    downloadButton("save","Descargar matriz CSV")
+    helpText("Estos datos se guardan en el proyecto; no son unidades de análisis.")
   ),mainPanel(h3("Entrevistas y unidades"),
-    p("Vista previa de hasta 100 unidades. NA indica que la categoría no se ha revisado."),
-    tableOutput("preview")))),
+    p("Vista previa del texto de hasta 100 unidades."),
+    tableOutput("preview"))))),
   tabPanel("Categorías",sidebarLayout(sidebarPanel(
+    actionButton("help_categorias","Ayuda de categorías"), tags$hr(),
     fileInput("book_md","Importar libro de códigos Markdown (.md)",accept=c(".md",".markdown")),
     textAreaInput("book","Código | definición [| dimensión | exclusividad 0/1 | exhaustividad 0/1]",value="",rows=6),
     actionButton("apply_book","Aplicar categorías"),
     helpText("Una categoría por línea; las dimensiones y restricciones son opcionales.")
   ),mainPanel(h3("Libro de categorías"),
     p("Importe un libro Markdown o edite la lista y pulse Aplicar categorías."),tableOutput("book_view")))),
-  tabPanel("Codificacion",sidebarLayout(sidebarPanel(
+  tabPanel("Codificación",value="Codificacion",sidebarLayout(sidebarPanel(
+    actionButton("help_codificacion","Ayuda de codificación"), tags$hr(),
     selectInput("sequence","Entrevista",choices=NULL),
     selectInput("unit","Unidad: seleccione el fragmento",choices=NULL),
     actionButton("previous_unit","← Anterior"), actionButton("next_unit","Siguiente →"),
     tags$hr(), checkboxGroupInput("present","Categorías presentes",choices=NULL),
     actionButton("mark","Confirmar codificación completa"),
     actionButton("unknown","Marcar unidad sin revisar"),
-    helpText("Confirme para guardar las categorías seleccionadas y marcar las demás como ausentes. Sin revisar = NA.")
+    helpText("Confirme para guardar las categorías seleccionadas y marcar las demás como ausentes. Sin revisar = NA."), tags$hr(),
+    fileInput("csv","Importar matriz ya codificada (CSV o XLSX)",accept=c(".csv",".xlsx")),
+    helpText("La matriz sustituye el corpus actual; aplique antes las categorías."),
+    downloadButton("save","Descargar matriz CSV")
   ),mainPanel(h3("Fragmento seleccionado"),
     p("Seleccione una entrevista y una unidad; el texto cambia automáticamente."),
     tags$div(style="white-space:pre-wrap; font-size:1.2em; line-height:1.6; padding:20px; background:#f3f8f8; border-left:4px solid #347a78;",textOutput("fragment")),
     h4("Estado de codificación"),tableOutput("coded")))),
-  tabPanel("Analisis",sidebarLayout(sidebarPanel(
-    numericInput("m","Retardos por direccion",5,min=1,max=20,step=1),
+  tabPanel("Análisis",value="Analisis",sidebarLayout(sidebarPanel(
+    actionButton("help_analisis","Ayuda de análisis"), tags$hr(),
+    h4("Antes de calcular"),
+    tags$ol(tags$li("Importe entrevistas y aplique un libro de categorías."),
+      tags$li("Revise y confirme todas las unidades en Codificación."),
+      tags$li("Seleccione los retardos y el umbral; revise la matriz."),
+      tags$li("Acepte el aviso experimental y pulse Calcular.")),
+    numericInput("m","Retardos por dirección",5,min=1,max=20,step=1),
     numericInput("threshold","Umbral vectorial convencional",1.96,min=0,step=.01),
     checkboxInput("ack","Acepto que el motor es experimental y he revisado la matriz",FALSE),
     actionButton("run","Calcular"),
-    selectInput("focal","Categoria focal",choices=NULL),
+    selectInput("focal","Categoría focal",choices=NULL),
     selectInput("field","Matriz",choices=c("prospective","retrospective","radius","angle","quadrant","above_threshold")),
     downloadButton("export","Exportar resultados ZIP")
-  ),mainPanel(h3("Resultados"),textOutput("status"),plotOutput("polar",height="500px"),
+  ),mainPanel(h3("Preparación del análisis"),uiOutput("analysis_readiness"),
+    tableOutput("pending_units"),tags$hr(),
+    h3("Resultados"),textOutput("status"),plotOutput("polar",height="500px"),
     h4("Vectores"),tableOutput("vectors"),h4("Matriz"),tableOutput("matrix"),
     h4("Retardos"),tableOutput("lags"),
     h4("Recuperar fragmentos"),selectInput("target","Categoría condicionada",choices=NULL),
     numericInput("trace_lag","Retardo",1,min=-20,max=20,step=1),
     tableOutput("trace"), downloadButton("trace_save","Exportar fragmentos CSV")))),
   tabPanel("Acuerdo",sidebarLayout(sidebarPanel(
+    actionButton("help_acuerdo","Ayuda de acuerdo"), tags$hr(),
     fileInput("a","Matriz codificador A"),
     fileInput("b","Matriz codificador B"),
-    actionButton("agreement","Calcular kappa por codigo")
-  ),mainPanel(helpText("CSV con sequence, unit y categorias binarias. Se exige coincidencia exacta de unidades."),tableOutput("agreement_table"))))
+    actionButton("agreement","Calcular kappa por código")
+  ),mainPanel(helpText("CSV con sequence, unit y categorias binarias. Se exige coincidencia exacta de unidades."),tableOutput("agreement_table")))),
+  navbarMenu("Ayuda",bslib::nav_item(actionLink("help_general","Ayuda general")))
 )
 server <- function(input,output,session) {
+  observeEvent(input$open_options,{
+    lang <- if(identical(input$pref_language,"en")) "en" else "es"
+    showModal(modalDialog(title="Opciones",
+      selectInput("language","Idioma",choices=stats::setNames(c("es","en"),c(paste0("Espa",intToUtf8(241),"ol"),"English")),selected=lang),
+      helpText("El idioma se recuerda en este navegador."),footer=modalButton("Cerrar")))
+  })
+  observeEvent(input$language,{
+    req(input$language %in% c("es","en"))
+    session$sendCustomMessage("pq-language",input$language)
+  },ignoreInit=TRUE)
+  help_content <- list(
+    general=list(title="Ayuda general",body=tagList(
+      p("PolarQUAL organiza entrevistas y categorías para revisar y analizar secuencias."),
+      tags$ol(tags$li("En Proyecto, cree o abra un .pq; en Biblioteca puede probar datos sintéticos."),
+        tags$li("En Entrevista → Corpus, añada entrevistas y complete sus cabeceras."),
+        tags$li("En Categorías, importe o defina el libro de códigos."),
+        tags$li("En Codificación, revise cada unidad y confirme sus categorías."),
+        tags$li("En Análisis, complete los pasos indicados y calcule.")),
+      p("Guarde el .pq con frecuencia. Contiene texto, cabeceras y resultados disponibles sin cifrar."),
+      p("El motor es experimental: sus resultados requieren revisión metodológica."))),
+    resumen=list(title="Ayuda: resumen",body=tagList(
+      p("El resumen muestra el número de entrevistas, unidades y categorías y si hay un análisis disponible."),
+      p("El menú Proyecto permite crear, abrir y guardar proyectos y acceder a los ejemplos."))),
+    corpus=list(title="Ayuda: entrevistas",body=tagList(
+      p("Añada archivos TXT, MD o DOCX, o escriba una entrevista manualmente con un identificador único."),
+      p("En TXT y MD cada línea no vacía es una unidad; una cabecera inicial entre líneas --- puede contener campos como Entrevistado y Fecha."),
+      p("Seleccione una entrevista para revisar su cabecera y pulse Guardar cabecera. La tabla muestra únicamente identificador, unidad y texto."))),
+    categorias=list(title="Ayuda: categorías",body=tagList(
+      p("Importe un libro Markdown o escriba una categoría por línea con el formato CÓDIGO | definición y pulse Aplicar categorías."),
+      p("Las dimensiones y sus reglas son opcionales. Añadir categorías crea valores sin revisar en las unidades existentes."))),
+    codificacion=list(title="Ayuda: codificación",body=tagList(
+      p("Seleccione una entrevista y una unidad. Lea el fragmento, marque las categorías presentes y confirme la codificación completa."),
+      p("Confirmar establece 1 para las categorías marcadas y 0 para las demás; Marcar unidad sin revisar restaura los valores desconocidos."),
+      p("También puede importar una matriz CSV o XLSX ya codificada o descargarla como CSV."))),
+    analisis=list(title="Ayuda: análisis",body=tagList(
+      p("Antes de calcular, revise la lista de unidades pendientes y complételas en Codificación. Configure retardos y umbral, revise la matriz y acepte el aviso experimental."),
+      p("Las unidades sin revisar no se eliminan automáticamente. Al cambiar la codificación o los parámetros debe calcularse el análisis de nuevo."),
+      p("Los vectores, matrices y fragmentos permiten explorar resultados; el motor aún no cuenta con validación metodológica completa."))),
+    acuerdo=list(title="Ayuda: acuerdo",body=tagList(
+      p("Cargue dos matrices CSV con identificadores de entrevista, unidad y categorías binarias iguales para ambos codificadores."),
+      p("Pulse Calcular kappa por código para obtener el número de unidades, el acuerdo y el kappa de cada categoría.")))
+  )
+  for(id in names(help_content)) local({
+    key <- id
+    observeEvent(input[[paste0("help_",key)]], {
+      entry <- help_content[[key]]
+      showModal(modalDialog(title=entry$title,entry$body,easyClose=TRUE,footer=modalButton("Cerrar")))
+    })
+  })
   rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL,pending=NULL,metadata=empty_interview_metadata())
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
+  pending_coding <- reactive({
+    if(is.null(rv$d) || is.null(rv$book)) return(NULL)
+    cols <- rv$book$code
+    missing <- is.na(rv$d[,cols,drop=FALSE])
+    indices <- which(rowSums(missing)>0)
+    data.frame(Entrevista=rv$d$sequence[indices],Unidad=rv$d$unit[indices],
+      Fragmento=rv$d$text[indices],
+      `Categorías sin revisar`=vapply(indices,function(i) paste(cols[missing[i,]],collapse=", "),""),
+      check.names=FALSE,stringsAsFactors=FALSE)
+  })
+  output$analysis_readiness <- renderUI({
+    if(is.null(rv$d)) return(tags$p("Añada entrevistas en Corpus o cargue un proyecto desde el menú Proyecto."))
+    if(is.null(rv$book)) return(tags$p("Importe o aplique categorías en la pestaña Categorías antes de codificar."))
+    if(nrow(rv$book)>50) return(tags$p("El análisis admite hasta 50 categorías en esta versión."))
+    pending <- pending_coding()
+    if(nrow(pending)>0) return(tagList(
+      tags$p(strong(paste(nrow(pending),if(nrow(pending)==1) "unidad pendiente de codificar." else "unidades pendientes de codificar."))),
+      tags$p("En Codificación, seleccione cada entrevista y unidad de la lista, revise sus categorías y confirme la codificación. El análisis se activará cuando no queden valores sin revisar."),
+      tags$p("Las unidades no se excluyen automáticamente: omitirlas puede alterar el orden y los retardos.")))
+    if(!isTRUE(input$ack)) return(tags$p("La codificación está completa. Revise la matriz, configure los parámetros y marque la casilla de aceptación para calcular."))
+    tags$p("La codificación está completa. Pulse Calcular para iniciar el análisis.")
+  })
+  output$pending_units <- renderTable({
+    pending <- pending_coding()
+    req(!is.null(pending),nrow(pending)>0)
+    pending
+  },striped=TRUE,hover=TRUE,spacing="s",sanitize.text.function=htmltools::htmlEscape)
   invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; rv$restore_target <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
   replace_state <- function(p) {
     invalidate_result()
@@ -211,7 +313,7 @@ server <- function(input,output,session) {
   observe({
     req(rv$d,input$meta_seq,input$meta_seq %in% rv$d$sequence)
     rows <- rv$metadata; rows <- rows[rows$sequence==input$meta_seq,,drop=FALSE]
-    updateTextAreaInput(session,"meta_edit",value=paste(paste0(rows$field,": ",rows$value),collapse="\n"))
+    updateTextAreaInput(session,"meta_edit",value=if(nrow(rows)) paste(paste0(rows$field,": ",rows$value),collapse="\n") else "")
   })
   observeEvent(input$save_metadata,safe({
     req(rv$d,input$meta_seq)
@@ -285,7 +387,7 @@ server <- function(input,output,session) {
     rv$d <- d; invalidate_result()
   }))
   output$book_view <- renderTable(rv$book)
-  output$preview <- renderTable({req(rv$d); head(rv$d,100)})
+  output$preview <- renderTable({req(rv$d); head(rv$d[,c("sequence","unit","text"),drop=FALSE],100)},sanitize.text.function=htmltools::htmlEscape)
   output$fragment <- renderText({req(rv$d); rv$d$text[current()]})
   output$coded <- renderTable({req(rv$d); rv$d[current(),,drop=FALSE]})
   output$save <- downloadHandler(filename=function() "polarqual-corpus.csv",content=function(file) {
@@ -334,7 +436,8 @@ server <- function(input,output,session) {
       "| Tablas con esperadas <5:",sum(rv$result$lags$sparse),
       "| Umbral descriptivo:",rv$result$configuration$threshold)
   })
-  output$polar <- renderPlot({req(rv$result,input$focal); plot_polar(rv$result$vectors,input$focal,rv$result$configuration$threshold)})
+  output$polar <- renderPlot({req(rv$result,input$focal); plot_polar(rv$result$vectors,input$focal,rv$result$configuration$threshold,
+    language=if(identical(input$pref_language,"en")) "en" else "es")})
   output$vectors <- renderTable({req(rv$result,input$focal); subset(rv$result$vectors,focal==input$focal)},digits=4)
   output$matrix <- renderTable({req(rv$result); rv$result$matrices[[input$field]]},rownames=TRUE,digits=4)
   output$lags <- renderTable({req(rv$result,input$focal); subset(rv$result$lags,focal==input$focal)},digits=4)

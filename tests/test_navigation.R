@@ -38,3 +38,15 @@ shiny::testServer(app$serverFuncSource(), {
   stopifnot(output$fragment=="Unidad sintetica 1")
 })
 cat("Changing examples with an active interview passed\n")
+
+# Interview preview must never expose category columns, even in a coded project.
+shiny::testServer(app$serverFuncSource(), {
+  session$setInputs(m=5,threshold=1.96,demo=1)
+  preview <- output$preview
+  stopifnot(grepl("sequence",preview,fixed=TRUE),grepl("unit",preview,fixed=TRUE),
+            !grepl(">ANS<",preview,fixed=TRUE),!grepl(">APO<",preview,fixed=TRUE))
+  session$setInputs(help_corpus=1,help_general=1)
+  stopifnot(nrow(rv$d)==240L)
+})
+stopifnot(file.exists("www/i18n.js"))
+cat("Interview preview and contextual help checks passed\n")

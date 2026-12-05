@@ -2,6 +2,11 @@
 
 ## En desarrollo
 
+- Añade ayuda general y contextual, opciones de idioma en español e inglés y reorganiza los menús Proyecto y Entrevista.
+- La vista de entrevistas muestra únicamente texto y cabeceras; las matrices codificadas se gestionan en Codificación.
+
+- Añade una guía previa al análisis y una lista de unidades y categorías que aún deben revisarse.
+
 - Evita desconexiones al sustituir un proyecto mientras hay seleccionada una entrevista del proyecto anterior.
 
 - Presenta crear, abrir y guardar proyectos y la biblioteca mediante menús desplegables accesibles desde cualquier área de trabajo.
