@@ -2,6 +2,7 @@
 
 ## En desarrollo
 
+- Explica en la interfaz y la ayuda los formatos de entrevistas, categorías y matrices; permite exportar por separado entrevistas y categorías en TXT o MD, y codificación en CSV, TXT o MD.
 - Permite corregir el texto de una unidad de entrevista desde Corpus, con confirmación y revisión de sus códigos cuando ya estaba codificada. Invalida los resultados afectados y conserva la cabecera y las demás unidades.
 
 ## 0.4.3 experimental

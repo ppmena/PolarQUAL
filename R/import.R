@@ -14,7 +14,9 @@ parse_interview_header <- function(lines, sequence) {
   if(any(!nzchar(name)) || anyDuplicated(tolower(name))) stop("Nombres de campos de cabecera vacíos o duplicados")
   metadata <- data.frame(sequence=rep(sequence,length(name)),field=name,value=value,stringsAsFactors=FALSE)
   body <- if(end<length(lines)) lines[(end+1L):length(lines)] else character()
-  while(length(body) && !nzchar(trimws(body[1]))) body <- body[-1]
+  # One blank line separates the header from the body; additional blank lines
+  # are unit-number gaps and must survive an export/import round trip.
+  if(length(body) && !nzchar(trimws(body[1]))) body <- body[-1]
   list(lines=body,metadata=metadata)
 }
 read_interview <- function(path,filename=basename(path),sequence=tools::file_path_sans_ext(basename(filename))) {
@@ -34,6 +36,46 @@ read_interview <- function(path,filename=basename(path),sequence=tools::file_pat
   d <- segment_units(parsed$lines,sequence)
   attr(d,"interview_metadata") <- parsed$metadata
   d
+}
+
+# A TXT line is exactly one unit. Preserve numbered gaps and reject text that
+# cannot be represented without changing segmentation on re-import.
+write_interview_text <- function(path,events,metadata,sequence) {
+  if(is.null(events) || length(sequence)!=1L || is.na(sequence) || !nzchar(sequence))
+    stop("Seleccione una entrevista para descargar.")
+  rows <- events[events$sequence==sequence,,drop=FALSE]
+  if(!nrow(rows)) stop("Seleccione una entrevista para descargar.")
+  rows <- rows[order(rows$unit),,drop=FALSE]
+  if(any(!nzchar(trimws(rows$text))) || any(grepl("[\r\n]",rows$text)))
+    stop("El TXT requiere unidades no vacías sin saltos de línea. Corrija las unidades antes de exportar.")
+  if(any(!is.finite(rows$unit)) || any(rows$unit<1) || any(rows$unit!=floor(rows$unit)) ||
+     anyDuplicated(rows$unit) || max(rows$unit)>1000000)
+    stop("La numeración de unidades no se puede exportar a TXT.")
+  body <- rep("",max(rows$unit)); body[rows$unit] <- rows$text
+  fields <- validate_interview_metadata(metadata,events)
+  fields <- fields[fields$sequence==sequence,,drop=FALSE]
+  header <- if(nrow(fields)) c("---",paste0(fields$field,": ",fields$value),"---","") else character()
+  # Avoid confusing an interview starting with --- with an unclosed header.
+  if(!length(header) && trimws(body[1])=="---") header <- c("---","---","")
+  writeLines(enc2utf8(c(header,body)),path,useBytes=TRUE)
+}
+
+# A human-readable report; CSV remains the supported matrix interchange format.
+write_coding_markdown <- function(path,events) {
+  escape <- function(x) {
+    x <- ifelse(is.na(x),"NA",as.character(x))
+    x <- gsub("&","&amp;",x,fixed=TRUE)
+    x <- gsub("<","&lt;",x,fixed=TRUE)
+    x <- gsub(">","&gt;",x,fixed=TRUE)
+    x <- gsub("\\","\\\\",x,fixed=TRUE)
+    x <- gsub("|","\\|",x,fixed=TRUE)
+    gsub("\r\n|\r|\n","<br>",x)
+  }
+  row <- function(x) paste0("| ",paste(escape(x),collapse=" | ")," |")
+  lines <- c("# Codificación", "",row(names(events)),
+             row(rep("---",ncol(events))),
+             vapply(seq_len(nrow(events)),function(i) row(unlist(events[i,,drop=FALSE],use.names=FALSE)),""))
+  writeLines(enc2utf8(lines),path,useBytes=TRUE)
 }
 read_event_matrix <- function(path,filename=basename(path),book,sheet=1) {
   ext <- tolower(tools::file_ext(filename))

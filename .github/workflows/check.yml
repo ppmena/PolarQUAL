@@ -40,6 +40,8 @@ jobs:
         run: Rscript tests/test_interview_metadata.R
       - name: Interview text editing checks
         run: Rscript tests/test_interview_edit.R
+      - name: Separate component export checks
+        run: Rscript tests/test_component_exports.R
       - name: Analysis readiness checks
         run: Rscript tests/test_analysis_readiness.R
       - name: Plot refresh and matrix selection checks

@@ -249,6 +249,8 @@ Consulte [una entrevista de ejemplo con cabecera](examples/entrevista_con_cabece
 
 Para corregir una entrevista añadida manualmente o importada, use **Entrevista → Corpus → Editar texto de la entrevista**. Seleccione la entrevista y la unidad, modifique el fragmento y pulse **Guardar texto**. Si la unidad ya tenía codificaciones, se pide confirmación: sus códigos pasan a estar sin revisar y los resultados de análisis y acuerdo se invalidan. Las demás unidades y la cabecera se conservan. La edición corrige el texto de una unidad; no inserta ni elimina unidades. Guarde el `.pq` después de editar.
 
+En esa misma zona puede descargar la entrevista seleccionada en TXT o MD con su cabecera, sin categorías ni resultados. Cada unidad debe tener texto y ocupar una sola línea para poder recuperar la misma segmentación al importarla. Si un párrafo contiene saltos de línea, corríjalo antes de exportar. Los huecos en la numeración se conservan; después de una cabecera, una línea vacía actúa como separador y las demás cuentan como huecos.
+
 Cada archivo recibe como identificador de secuencia su nombre sin extensión. Use nombres únicos, como E01.txt y E02.txt. En texto pegado, indique el identificador de forma explícita.
 
 **Importante sobre las líneas en blanco:** no generan filas, pero conservan el salto de numeración. Por ejemplo, las líneas 1 y 3 quedan como unidades 1 y 3; el motor no crea un par de retardo +2 entre ellas porque falta la unidad 2. Si una línea vacía solo es un separador visual, prepare una copia de trabajo que no contenga ese salto, de acuerdo con su protocolo.
@@ -300,6 +302,8 @@ CAL | Expresión explícita de calma o tranquilidad
 ~~~
 
 Pulse **Aplicar categorías**.
+
+El libro aplicado puede descargarse por separado en MD o TXT. Para volver a importarlo mediante el selector de archivos de PolarQUAL, elija MD.
 
 También puede seleccionar **Importar libro de códigos Markdown (.md)**. Se admite una tabla Markdown con las columnas `Código` y `Definición` y, opcionalmente, las tres columnas `Dimensión`, `Exclusividad` y `Exhaustividad` juntas. Las reglas aceptan `0`/`1` o `no`/`sí`. Otra opción es una lista de líneas `- CODIGO | definición`, con los cinco campos cuando se incluyen dimensiones. El archivo describe el libro de códigos; no asigna automáticamente códigos a los fragmentos. Las categorías nuevas se crean como `NA`. Se permite sustituir categorías existentes que están completamente sin revisar; si una categoría eliminada ya contiene valores `0` o `1`, la importación se rechaza para preservar la codificación.
 
@@ -602,12 +606,14 @@ El ZIP de resultados incluye todas las matrices calculadas, vectores, retardos, 
 
 | Acción | Salida |
 |---|---|
-| Guardar matriz CSV | polarqual-corpus.csv, con texto y codificaciones |
+| Descargar codificación CSV | polarqual-codificacion.csv, con texto y codificaciones |
 | Guardar proyecto .pq | proyecto.pq |
 | Exportar resultados ZIP | polarqual-resultados.zip |
 | Exportar fragmentos CSV | fragmentos-privados.csv |
 
 El ZIP incluye vectors.csv, lags.csv, las seis matrices, codebook.csv, events.csv (sin columna text) y configuration.txt (parámetros del motor y sessionInfo de R).
+
+En **Codificación → Descargar codificación** se puede elegir CSV, TXT o MD. CSV permite volver a importar la matriz; TXT contiene los mismos datos separados por comas con extensión `.txt`, y MD presenta una tabla para consulta que no se importa como matriz. Los tres incluyen texto y códigos, pero no las cabeceras ni los resultados del análisis.
 
 No hay exportación nativa a Word, Excel o PDF de informes en esta versión. Los CSV pueden abrirse con herramientas libres, por ejemplo LibreOffice Calc. La ausencia de texto en events.csv no garantiza anonimato: los identificadores y categorías también pueden revelar información.
 
@@ -742,6 +748,7 @@ Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
 Rscript tests/test_interview_edit.R
+Rscript tests/test_component_exports.R
 Rscript tests/test_analysis_readiness.R
 Rscript tests/test_plot_and_matrices.R
 ~~~

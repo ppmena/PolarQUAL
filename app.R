@@ -66,7 +66,8 @@ ui <- navbarPage("PolarQUAL",id="workspace",
   tabPanel("Corpus",sidebarLayout(sidebarPanel(
     actionButton("help_corpus","Ayuda de entrevistas"), tags$hr(),
     fileInput("files","Entrevistas TXT, MD o DOCX",multiple=TRUE,accept=c(".txt",".md",".docx")),
-    helpText("Los archivos se añaden al corpus. Cada línea no vacía es una unidad."),
+    helpText("TXT y MD: texto UTF-8, una unidad por línea. DOCX: una unidad por párrafo, sin tablas. Puede seleccionar varios archivos."),
+    helpText("TXT y MD admiten una cabecera opcional; consulte Ayuda de entrevistas para ver el formato y un ejemplo."),
     h4("Añadir texto manualmente"),
     textInput("seq","Identificador","E01"),
     textAreaInput("raw","Texto: una unidad por linea",rows=8),
@@ -82,16 +83,23 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     selectInput("edit_unit","Unidad que desea editar",choices=NULL),
     textAreaInput("edit_text","Texto de la unidad",rows=7),
     actionButton("save_interview_text","Guardar texto"),
-    helpText("Al modificar una unidad, sus códigos se dejan sin revisar y los resultados se invalidan. Las demás unidades y la cabecera se conservan.")
+    helpText("Al modificar una unidad, sus códigos se dejan sin revisar y los resultados se invalidan. Las demás unidades y la cabecera se conservan."),
+    selectInput("interview_export_format","Formato de entrevista",choices=c("TXT (.txt)"="txt","Markdown (.md)"="md")),
+    downloadButton("export_interview","Descargar entrevista"),
+    helpText("Descarga solo la entrevista seleccionada y su cabecera, sin categorías ni resultados.")
   ),mainPanel(h3("Entrevistas y unidades"),
     p("Vista previa del texto de hasta 100 unidades."),
     tableOutput("preview"))))),
   tabPanel("Categorías",sidebarLayout(sidebarPanel(
     actionButton("help_categorias","Ayuda de categorías"), tags$hr(),
     fileInput("book_md","Importar libro de códigos Markdown (.md)",accept=c(".md",".markdown")),
+    helpText("Archivo MD: lista CÓDIGO | definición o tabla con columnas Código y Definición. Consulte la ayuda para ver ejemplos."),
     textAreaInput("book","Código | definición [| dimensión | exclusividad 0/1 | exhaustividad 0/1]",value="",rows=6),
     actionButton("apply_book","Aplicar categorías"),
-    helpText("Una categoría por línea; las dimensiones y restricciones son opcionales.")
+    helpText("Una categoría por línea; las dimensiones y restricciones son opcionales."),
+    selectInput("book_export_format","Formato de categorías",choices=c("Markdown (.md)"="md","TXT (.txt)"="txt")),
+    downloadButton("export_book","Descargar categorías"),
+    helpText("Descarga el libro aplicado, sin entrevistas ni codificaciones.")
   ),mainPanel(h3("Libro de categorías"),
     p("Importe un libro Markdown o edite la lista y pulse Aplicar categorías."),tableOutput("book_view")))),
   tabPanel("Codificación",value="Codificacion",sidebarLayout(sidebarPanel(
@@ -104,8 +112,11 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     actionButton("unknown","Marcar unidad sin revisar"),
     helpText("Confirme para guardar las categorías seleccionadas y marcar las demás como ausentes. Sin revisar = NA."), tags$hr(),
     fileInput("csv","Importar matriz ya codificada (CSV o XLSX)",accept=c(".csv",".xlsx")),
+    helpText("Columnas: sequence, unit, text (opcional) y una por código aplicado, con valores 0, 1 o NA. En XLSX se usa la primera hoja."),
     helpText("La matriz sustituye el corpus actual; aplique antes las categorías."),
-    downloadButton("save","Descargar matriz CSV")
+    selectInput("coding_export_format","Formato de codificación",choices=c("CSV (.csv)"="csv","TXT (.txt)"="txt","Markdown (.md)"="md")),
+    downloadButton("save","Descargar codificación"),
+    helpText("CSV se puede volver a importar. TXT contiene datos separados por comas; MD es una tabla de consulta y no se puede importar como matriz.")
   ),mainPanel(h3("Fragmento seleccionado"),
     p("Seleccione una entrevista y una unidad; el texto cambia automáticamente."),
     tags$div(style="white-space:pre-wrap; font-size:1.2em; line-height:1.6; padding:20px; background:#f3f8f8; border-left:4px solid #347a78;",textOutput("fragment")),
@@ -175,16 +186,36 @@ server <- function(input,output,session) {
       p("El menú Proyecto permite crear, abrir y guardar proyectos y acceder a los ejemplos."))),
     corpus=list(title="Ayuda: entrevistas",body=tagList(
       p("Añada archivos TXT, MD o DOCX, o escriba una entrevista manualmente con un identificador único."),
-      p("En TXT y MD cada línea no vacía es una unidad; una cabecera inicial entre líneas --- puede contener campos como Entrevistado y Fecha."),
+      tags$ul(
+        tags$li("TXT y MD: guarde el texto en UTF-8 y escriba una unidad por línea. Las líneas vacías no se importan, pero dejan huecos en la numeración que afectan a los retardos."),
+        tags$li("MD: se importa como texto; su sintaxis Markdown no se interpreta. Prepare cada unidad en una sola línea."),
+        tags$li("DOCX: cada párrafo no vacío es una unidad. Utilice un documento sencillo sin tablas ni otros elementos no admitidos; conviértalo a TXT si se rechaza."),
+        tags$li("Cada archivo es una entrevista independiente y su nombre sin extensión se usa como identificador. Use nombres distintos y mantenga el orden original.")),
+      p("Cabecera opcional para TXT y MD: colóquela al comienzo entre dos líneas con --- y escriba un campo por línea con el formato Campo: valor. La cabecera no se convierte en unidades; no se reconoce en DOCX."),
+      p("Ejemplo de archivo TXT o MD:"),
+      tags$pre("---\nEntrevistado: P01\nEntrevistador: Ana\nFecha: 2026-01-02\n---\n\nMe preocupa no llegar a tiempo.\nMi hermana me ayuda a organizarme."),
+      p("En este ejemplo se importan dos unidades. Los nombres de los campos son personalizables y se guardan en el proyecto .pq."),
+      p("Seleccione una entrevista en Editar texto de la entrevista y descárguela en TXT o MD para exportar su texto y cabecera sin codificaciones. Cada unidad debe ser no vacía y ocupar una sola línea; si contiene saltos de línea, corríjala antes de exportar."),
       p("Seleccione una entrevista para revisar su cabecera y pulse Guardar cabecera. La tabla muestra únicamente identificador, unidad y texto."),
       p("En Editar texto de la entrevista, seleccione una unidad, corrija el fragmento y pulse Guardar texto. Si ya estaba codificada, confirme que desea revisarla de nuevo."))),
     categorias=list(title="Ayuda: categorías",body=tagList(
       p("Importe un libro Markdown o escriba una categoría por línea con el formato CÓDIGO | definición y pulse Aplicar categorías."),
-      p("Las dimensiones y sus reglas son opcionales. Añadir categorías crea valores sin revisar en las unidades existentes."))),
+      p("El archivo MD puede contener una lista o una tabla Markdown. Ejemplo de lista:"),
+      tags$pre("- ANS | Expresión de ansiedad\n- APO | Referencia a apoyo social"),
+      p("Ejemplo de tabla Markdown:"),
+      tags$pre("| Código | Definición |\n| --- | --- |\n| ANS | Expresión de ansiedad |\n| APO | Referencia a apoyo social |"),
+      p("Los códigos deben ser únicos, comenzar por una letra ASCII y contener solo letras, números o guiones bajos. Las definiciones no admiten barras verticales ni saltos de línea."),
+      p("Las dimensiones y sus reglas son opcionales. Añadir categorías crea valores sin revisar en las unidades existentes."),
+      p("Si usa dimensiones, incluya también Exclusividad y Exhaustividad: 1 activa la regla y 0 la desactiva. El libro define categorías, pero no codifica entrevistas."),
+      p("Descargar categorías exporta el libro aplicado en MD o TXT, con sus definiciones y reglas, sin datos de entrevistas. Para volver a importarlo como archivo, elija MD."))),
     codificacion=list(title="Ayuda: codificación",body=tagList(
       p("Seleccione una entrevista y una unidad. Lea el fragmento, marque las categorías presentes y confirme la codificación completa."),
       p("Confirmar establece 1 para las categorías marcadas y 0 para las demás; Marcar unidad sin revisar restaura los valores desconocidos."),
-      p("También puede importar una matriz CSV o XLSX ya codificada o descargarla como CSV."))),
+      p("También puede importar una matriz CSV o XLSX ya codificada o descargarla como CSV."),
+      p("Antes de importar, aplique el libro de categorías. El CSV debe usar UTF-8 y comas; el XLSX se lee de la primera hoja. Ejemplo con categorías ANS y APO:"),
+      tags$pre("sequence,unit,text,ANS,APO\nE01,1,Me preocupa llegar tarde,1,0\nE01,2,Mi hermana me ayuda,0,1"),
+      p("sequence identifica la entrevista y unit es un entero positivo. text es opcional; cada categoría aplicada necesita su columna exacta. Use 1 para presencia, 0 para ausencia y NA para sin revisar."),
+      p("La importación sustituye el corpus actual tras confirmarlo. Guarde antes el proyecto para conservar entrevistas, cabeceras y resultados. Descargar codificación exporta unidades, textos y códigos, pero no cabeceras ni resultados. CSV se puede importar de nuevo; TXT contiene datos separados por comas y MD es una tabla de consulta."))),
     analisis=list(title="Ayuda: análisis",body=tagList(
       p("Antes de calcular, revise la lista de unidades pendientes y complételas en Codificación. Configure retardos y umbral, revise la matriz y acepte el aviso experimental."),
       p("Las unidades sin revisar no se eliminan automáticamente. Al cambiar la codificación o los parámetros debe calcularse el análisis de nuevo."),
@@ -395,6 +426,22 @@ server <- function(input,output,session) {
     req(rv$edit_pending); edit <- rv$edit_pending; rv$edit_pending <- NULL
     removeModal(); apply_interview_edit(edit)
   }))
+  output$export_interview <- downloadHandler(
+    filename=function() {
+      req(input$edit_seq)
+      ext <- if(identical(input$interview_export_format,"md")) "md" else "txt"
+      paste0(gsub("[^A-Za-z0-9_-]","_",input$edit_seq),".",ext)
+    },
+    content=function(file) {
+      tryCatch(write_interview_text(file,rv$d,rv$metadata,input$edit_seq),error=function(e) {
+        showNotification(conditionMessage(e),type="error",duration=8); stop(e)
+      })
+    },contentType="application/octet-stream")
+  output$export_book <- downloadHandler(filename=function() paste0("categorias.",if(identical(input$book_export_format,"txt")) "txt" else "md"),content=function(file) {
+    req(rv$book)
+    lines <- strsplit(format_book(rv$book),"\n",fixed=TRUE)[[1]]
+    writeLines(enc2utf8(c("# Categorías",paste0("- ",lines))),file,useBytes=TRUE)
+  },contentType="application/octet-stream")
   observeEvent(input$csv,safe({
     b <- if(is.null(rv$book)) parse_book(input$book) else rv$book
     d <- read_event_matrix(input$csv$datapath,input$csv$name,b)
@@ -462,8 +509,13 @@ server <- function(input,output,session) {
   output$preview <- renderTable({req(rv$d); head(rv$d[,c("sequence","unit","text"),drop=FALSE],100)},sanitize.text.function=htmltools::htmlEscape)
   output$fragment <- renderText({req(rv$d); rv$d$text[current()]})
   output$coded <- renderTable({req(rv$d); rv$d[current(),,drop=FALSE]})
-  output$save <- downloadHandler(filename=function() "polarqual-corpus.csv",content=function(file) {
-    req(rv$d); write.csv(rv$d,file,row.names=FALSE,na="NA",fileEncoding="UTF-8")
+  output$save <- downloadHandler(filename=function() {
+    format <- if(isTRUE(input$coding_export_format %in% c("csv","txt","md"))) input$coding_export_format else "csv"
+    paste0("polarqual-codificacion.",format)
+  },content=function(file) {
+    req(rv$d)
+    format <- if(isTRUE(input$coding_export_format %in% c("csv","txt","md"))) input$coding_export_format else "csv"
+    if(format=="md") write_coding_markdown(file,rv$d) else write.csv(rv$d,file,row.names=FALSE,na="NA",fileEncoding="UTF-8")
   })
   output$project_save <- downloadHandler(filename=function() "proyecto.pq",content=function(file) {
     req(input$m,input$threshold)

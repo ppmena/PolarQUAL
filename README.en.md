@@ -140,6 +140,8 @@ Fields can be reviewed and edited under **Interview → Corpus → Interview det
 
 To correct a manually entered or imported interview, use **Interview → Corpus → Edit interview text**. Select the interview and unit, edit its text and click **Save text**. If the unit was already coded, confirmation is required: that unit's codes are marked unreviewed and saved analysis and agreement results are invalidated. Other units and the header are preserved. The editor changes the text of an existing unit; it does not insert or delete units. Save the `.pq` after editing.
 
+The selected interview can also be downloaded separately as TXT or MD with its header, without categories or results. To preserve segmentation on re-import, each unit must contain text and occupy a single line; correct any internal line breaks first. Numbering gaps are retained. After a header, one blank line is treated as a separator and additional blank lines are gaps.
+
 Blank lines do not create rows but preserve numbering gaps. For example, lines 1 and 3 become units 1 and 3; the engine does not create a lag +2 pair across the missing unit 2. Prepare the material consistently with your protocol.
 
 To import an already coded matrix, first apply the matching codebook, then choose the import option in **Coding**. It replaces the current corpus, so save existing work first. CSV/XLSX columns include `sequence`, positive integer `unit`, optional `text`, and one column per code containing `0`, `1` or `NA`. Headers must match, sequence/unit keys must be unique, and code names must match the applied codebook.
@@ -164,6 +166,8 @@ APO | Reference to social support
 ```
 
 A Markdown codebook can be imported as a table with `Código` and `Definición` columns, optionally including all three of `Dimensión`, `Exclusividad` and `Exhaustividad`, or as lines such as `- ANS | Anxiety`. The codebook defines categories; it does not automatically code excerpts. New category values start as `NA`. Removing a category that already contains reviewed `0` or `1` values is rejected to preserve coding. See [example codebooks](examples/codigos_apoyo_social.md).
+
+The applied codebook can be downloaded separately as MD or TXT. Choose MD to import the file again using PolarQUAL's codebook selector.
 
 The advanced format is `CODE | definition | dimension | exclusivity | exhaustivity`. Codes must start with an ASCII letter and contain only letters, digits and underscores; `sequence`, `unit` and `text` are reserved. Definitions cannot contain vertical bars or line breaks.
 
@@ -237,6 +241,8 @@ Legacy schemas 1–3 can be read; schemas 1–2 do not contain saved analysis se
 
 The **results ZIP** contains all calculated matrices, vectors, lags, PNG charts for each focal category, the codebook, coded matrix without the text column and analysis configuration. It does **not** contain interview text or headers; use `.pq` to save those. CSV exports can contain text. Identifiers and codes can remain sensitive even when the text column is omitted. Native Word, Excel and PDF report export is not provided.
 
+**Coding → Download coding** exports units, text and codes as CSV, TXT or MD, without headers or analysis results. CSV can be imported again. TXT contains comma-separated data with a `.txt` extension; MD is a table for reading and is not supported as a matrix import.
+
 ## Using the R engine
 
 The R functions can be sourced independently of Shiny. The [Spanish README's programmatic example](README.md#14-uso-programático-desde-r) includes a complete synthetic dataset and calls to `analyze_polar`, `plot_polar`, `retrieve_pairs`, `save_project` and `load_project`. Main modules are `R/engine.R`, `R/corpus.R`, `R/dimensions.R`, `R/import.R`, `R/project.R` and `R/retrieval.R`.
@@ -258,6 +264,7 @@ Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
 Rscript tests/test_interview_edit.R
+Rscript tests/test_component_exports.R
 Rscript tests/test_analysis_readiness.R
 Rscript tests/test_plot_and_matrices.R
 ```
