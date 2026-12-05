@@ -186,7 +186,7 @@ Para detenerla, utilice Stop en RStudio o Ctrl+C en la terminal. **Guarde el pro
 
 ## 5. Tutorial de inicio rápido
 
-La aplicación incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
+La aplicación incorpora un ejemplo sintético para conocer la interfaz y cuatro ejemplos de artículos con datos publicados: FAPRS, FIAS (900 observaciones cuya matriz de pares publicada puede comprobarse), MathDial y TalkMoves. [Consulte las referencias, licencias, alcance y limitaciones](examples/article_datasets/LEEME.md). Los datos FAPRS, MathDial y TalkMoves se descargan de sus repositorios al elegir cada ejemplo; la secuencia FIAS se incluye con su atribución. Los ejemplos MathDial y TalkMoves sirven para reanálisis secuencial, no para reproducir los análisis originales de sus artículos.
 
 1. Abra PolarQUAL.
 2. En **Proyecto → Biblioteca → Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
@@ -200,6 +200,8 @@ La aplicación incorpora un ejemplo determinista con cuatro secuencias sintétic
 10. Descargue los resultados ZIP o guarde el proyecto `.pq`.
 
 El ejemplo está diseñado para ejercitar la interfaz, no para demostrar significación estadística ni validar la técnica.
+
+El caso FAPRS permite comprobar el recorrido con datos publicados. Conserva cada sesión como secuencia independiente e incorpora la cita y el enlace a OSF en la cabecera de cada secuencia. No incluye transcripciones. PolarQUAL calcula sus propios residuos y resúmenes; sus valores no son una reproducción numérica de las pruebas de secuencia del artículo.
 
 ## 6. Preparación e importación del corpus
 

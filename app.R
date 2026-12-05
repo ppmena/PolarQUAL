@@ -7,6 +7,7 @@ source("R/engine.R",local=TRUE)
 source("R/corpus.R",local=TRUE)
 source("R/dimensions.R",local=TRUE)
 source("R/import.R",local=TRUE)
+source("R/library_examples.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
@@ -55,7 +56,11 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     bslib::nav_item(tags$details(class="pq-library",
       tags$summary(onclick="event.stopPropagation()","Biblioteca"),
       tags$ul(tags$li(actionLink("demo","Cargar ejemplo breve")),
-              tags$li(actionLink("example_complete","Cargar ejemplo completo")))))),
+              tags$li(actionLink("example_complete","Cargar ejemplo completo")),
+              tags$li(actionLink("example_fap_osf","Cargar estudio FAP (OSF)")),
+              tags$li(actionLink("example_fias_article","Cargar artículo FIAS (900 observaciones)")),
+              tags$li(actionLink("example_mathdial","Cargar MathDial (artículo)")),
+              tags$li(actionLink("example_talkmoves","Cargar TalkMoves (63 clases)")))))),
   navbarMenu("Entrevista",
     tabPanel("Resumen",fluidPage(
       div(class="pq-summary",h2("Proyecto actual"),textOutput("project_status"),
@@ -459,6 +464,23 @@ server <- function(input,output,session) {
   })
   observeEvent(input$example_complete,safe({
     request_replace(load_project(file.path("examples","caso_completo","proyecto_ejemplo.pq")))
+  }))
+  observeEvent(input$example_fap_osf,safe({
+    request_replace(load_faprs_osf_example())
+    showNotification("Secuencias FAPRS cargadas desde OSF. Revise las cabeceras, configure retardos y ejecute el análisis.",
+      type="message",duration=8)
+  }))
+  observeEvent(input$example_fias_article,safe({
+    request_replace(load_fias_chinese_article_example())
+    showNotification("Secuencia FIAS publicada cargada: 900 observaciones y 899 pares.", type="message", duration=8)
+  }))
+  observeEvent(input$example_mathdial,safe({
+    request_replace(load_mathdial_article_example())
+    showNotification("Conjunto de prueba MathDial cargado para reanálisis de turnos.", type="message", duration=8)
+  }))
+  observeEvent(input$example_talkmoves,safe({
+    request_replace(load_talkmoves_article_example())
+    showNotification("Subconjunto TalkMoves cargado: 63 clases para reanálisis secuencial.", type="message", duration=8)
   }))
   observe({
     req(rv$d)

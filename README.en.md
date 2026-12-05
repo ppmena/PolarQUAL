@@ -107,7 +107,9 @@ Or run `Rscript -e 'shiny::runApp(".", host="127.0.0.1", launch.browser=TRUE)'` 
 5. Select a focal category and one or more matrices. Explore vectors, lags, charts and retrieved excerpts.
 6. Save a `.pq` project if you want to keep the interview texts, headers, coding, parameters and available results. Use the results ZIP for tables and charts.
 
-The examples are synthetic and intended to exercise the interface; they do not establish statistical significance or validate the technique. The complete example requires PolarQUAL 0.4.2 or later.
+The library includes a synthetic example for learning the interface and four article-data examples: FAPRS, FIAS (900 observations whose published transition matrix can be checked), MathDial, and TalkMoves. See the [citations, licenses, scope, and limitations](examples/article_datasets/README.en.md). FAPRS, MathDial, and TalkMoves data are downloaded from their repositories when selected; the FIAS sequence is included with attribution. MathDial and TalkMoves support sequential reanalysis, not reproduction of the original papers' analyses.
+
+The FAPRS case lets you run the workflow on published data. Each session remains a separate sequence, and its header carries the citation and OSF link. Transcripts are not included. PolarQUAL computes its own residuals and summaries; these are not a numerical reproduction of the article's sequential tests.
 
 ## Interviews and coded matrices
 
