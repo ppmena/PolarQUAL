@@ -15,6 +15,8 @@ PolarQUAL is free, open-source research software built with R and Shiny. It help
 
 **Current version:** 0.4.3 experimental · **License:** GPL v3 or later · **Interface languages:** Spanish and English. See [releases](https://github.com/ppmena/PolarQUAL/releases).
 
+The `main` branch and the online application include changes under development for version 0.4.4, including interview text editing. The archived 0.4.3 version remains available at its GitHub tag.
+
 > **Scientific warning:** PolarQUAL is under development. Its engine currently implements an exploratory binary-pair analysis using positive and negative lags, adjusted residuals, and a vector transformation. Automated tests have been run locally, but general numerical equivalence with HOISAN or GSEQ and an exact implementation of Anguera's genuine retrospectivity have not been established. External validation remains pending. Do not treat this version as validated statistical software or use it as the sole basis for confirmatory conclusions.
 
 [Online application](https://01a24714-a48e-4a3e-240b-40b11ae92222.share.connect.posit.cloud/) · [Download source ZIP](https://github.com/ppmena/PolarQUAL/archive/refs/heads/main.zip) · [Source repository](https://github.com/ppmena/PolarQUAL) · [Methodology (Spanish)](docs/metodologia.md) · [Report an issue](https://github.com/ppmena/PolarQUAL/issues)
@@ -136,6 +138,8 @@ My sister helps me organize activities.
 
 Fields can be reviewed and edited under **Interview → Corpus → Interview details**. Save the header and then the `.pq` project. Metadata are not encrypted; avoid unnecessary identifying information. Nested YAML is not supported. See the [example interview](examples/entrevista_con_cabecera.md).
 
+To correct a manually entered or imported interview, use **Interview → Corpus → Edit interview text**. Select the interview and unit, edit its text and click **Save text**. If the unit was already coded, confirmation is required: that unit's codes are marked unreviewed and saved analysis and agreement results are invalidated. Other units and the header are preserved. The editor changes the text of an existing unit; it does not insert or delete units. Save the `.pq` after editing.
+
 Blank lines do not create rows but preserve numbering gaps. For example, lines 1 and 3 become units 1 and 3; the engine does not create a lag +2 pair across the missing unit 2. Prepare the material consistently with your protocol.
 
 To import an already coded matrix, first apply the matching codebook, then choose the import option in **Coding**. It replaces the current corpus, so save existing work first. CSV/XLSX columns include `sequence`, positive integer `unit`, optional `text`, and one column per code containing `0`, `1` or `NA`. Headers must match, sequence/unit keys must be unique, and code names must match the applied codebook.
@@ -253,6 +257,7 @@ Rscript tests/test_navigation.R
 Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
+Rscript tests/test_interview_edit.R
 Rscript tests/test_analysis_readiness.R
 Rscript tests/test_plot_and_matrices.R
 ```

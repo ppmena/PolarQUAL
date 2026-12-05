@@ -15,6 +15,8 @@ Software científico libre y de código abierto para organizar entrevistas trans
 
 **Versión actual:** 0.4.3 experimental · **Licencia:** GPL v3 o posterior · **Idiomas de la interfaz:** español e inglés. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
 
+La rama `main` y la aplicación publicada incluyen cambios en desarrollo para la versión 0.4.4, incluida la edición del texto de las entrevistas. La versión archivada 0.4.3 permanece disponible en su etiqueta de GitHub.
+
 Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere PolarQUAL 0.4.2 o posterior: la versión 0.4.1 no admite proyectos de esquema 3.
 
 > **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
@@ -244,6 +246,8 @@ Mi hermana me ayuda a organizar las actividades.
 ~~~
 
 Consulte [una entrevista de ejemplo con cabecera](examples/entrevista_con_cabecera.md). En **Entrevista → Corpus → Datos de la entrevista** se pueden revisar y editar los campos; pulse **Guardar cabecera** y después guarde el `.pq`. Evite datos identificativos innecesarios: el proyecto no está cifrado. El formato es una lista simple de campos de una línea, no admite estructuras YAML anidadas.
+
+Para corregir una entrevista añadida manualmente o importada, use **Entrevista → Corpus → Editar texto de la entrevista**. Seleccione la entrevista y la unidad, modifique el fragmento y pulse **Guardar texto**. Si la unidad ya tenía codificaciones, se pide confirmación: sus códigos pasan a estar sin revisar y los resultados de análisis y acuerdo se invalidan. Las demás unidades y la cabecera se conservan. La edición corrige el texto de una unidad; no inserta ni elimina unidades. Guarde el `.pq` después de editar.
 
 Cada archivo recibe como identificador de secuencia su nombre sin extensión. Use nombres únicos, como E01.txt y E02.txt. En texto pegado, indique el identificador de forma explícita.
 
@@ -737,6 +741,7 @@ Rscript tests/test_navigation.R
 Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
+Rscript tests/test_interview_edit.R
 Rscript tests/test_analysis_readiness.R
 Rscript tests/test_plot_and_matrices.R
 ~~~

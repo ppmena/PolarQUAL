@@ -46,7 +46,7 @@ ui <- navbarPage("PolarQUAL",id="workspace",
       .well { background:#fff; border:1px solid #d5dfe3; box-shadow:none; }
     "))),
     tags$script(src="i18n.js"),
-    tags$div(class="pq-notice","Versión 0.4.3 experimental: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía.")),
+    tags$div(class="pq-notice","Versión 0.4.4 en desarrollo: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía.")),
   navbarMenu("Proyecto",
     bslib::nav_item(actionLink("new_project","Nuevo proyecto")),
     bslib::nav_item(actionLink("open_project","Abrir proyecto…")),
@@ -76,7 +76,13 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     textAreaInput("meta_edit","Cabecera: un campo por línea (Campo: valor)",rows=5,
       placeholder="Entrevistado: P01\nEntrevistador: Investigador\nFecha: 2026-01-01"),
     actionButton("save_metadata","Guardar cabecera"),
-    helpText("Estos datos se guardan en el proyecto; no son unidades de análisis.")
+    helpText("Estos datos se guardan en el proyecto; no son unidades de análisis."), tags$hr(),
+    h4("Editar texto de la entrevista"),
+    selectInput("edit_seq","Entrevista que desea editar",choices=NULL),
+    selectInput("edit_unit","Unidad que desea editar",choices=NULL),
+    textAreaInput("edit_text","Texto de la unidad",rows=7),
+    actionButton("save_interview_text","Guardar texto"),
+    helpText("Al modificar una unidad, sus códigos se dejan sin revisar y los resultados se invalidan. Las demás unidades y la cabecera se conservan.")
   ),mainPanel(h3("Entrevistas y unidades"),
     p("Vista previa del texto de hasta 100 unidades."),
     tableOutput("preview"))))),
@@ -170,7 +176,8 @@ server <- function(input,output,session) {
     corpus=list(title="Ayuda: entrevistas",body=tagList(
       p("Añada archivos TXT, MD o DOCX, o escriba una entrevista manualmente con un identificador único."),
       p("En TXT y MD cada línea no vacía es una unidad; una cabecera inicial entre líneas --- puede contener campos como Entrevistado y Fecha."),
-      p("Seleccione una entrevista para revisar su cabecera y pulse Guardar cabecera. La tabla muestra únicamente identificador, unidad y texto."))),
+      p("Seleccione una entrevista para revisar su cabecera y pulse Guardar cabecera. La tabla muestra únicamente identificador, unidad y texto."),
+      p("En Editar texto de la entrevista, seleccione una unidad, corrija el fragmento y pulse Guardar texto. Si ya estaba codificada, confirme que desea revisarla de nuevo."))),
     categorias=list(title="Ayuda: categorías",body=tagList(
       p("Importe un libro Markdown o escriba una categoría por línea con el formato CÓDIGO | definición y pulse Aplicar categorías."),
       p("Las dimensiones y sus reglas son opcionales. Añadir categorías crea valores sin revisar en las unidades existentes."))),
@@ -193,7 +200,7 @@ server <- function(input,output,session) {
       showModal(modalDialog(title=entry$title,entry$body,easyClose=TRUE,footer=modalButton("Cerrar")))
     })
   })
-  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL,pending=NULL,metadata=empty_interview_metadata())
+  rv <- reactiveValues(d=NULL,book=NULL,result=NULL,agreement=NULL,restore_target=NULL,pending=NULL,edit_pending=NULL,metadata=empty_interview_metadata())
   safe <- function(expr) tryCatch(force(expr),error=function(e) showNotification(conditionMessage(e),type="error",duration=8))
   codes <- reactive({ req(rv$book); rv$book$code })
   pending_coding <- reactive({
@@ -226,6 +233,7 @@ server <- function(input,output,session) {
   invalidate_result <- function() { rv$result <- NULL; rv$agreement <- NULL; rv$restore_target <- NULL; updateCheckboxInput(session,"ack",value=FALSE) }
   replace_state <- function(p) {
     invalidate_result()
+    rv$edit_pending <- NULL
     rv$d <- p$events; rv$book <- p$book
     rv$metadata <- if(is.null(p$metadata)) empty_interview_metadata() else p$metadata
     updateTextAreaInput(session,"book",value=if(is.null(p$book)) "" else format_book(p$book))
@@ -269,7 +277,7 @@ server <- function(input,output,session) {
       footer=tagList(modalButton("Cancelar"),actionButton("confirm_new_project","Crear proyecto vacio"))))
   })
   observeEvent(input$confirm_new_project,{
-    rv$d <- NULL; rv$book <- NULL; rv$pending <- NULL; rv$metadata <- empty_interview_metadata(); invalidate_result()
+    rv$d <- NULL; rv$book <- NULL; rv$pending <- NULL; rv$edit_pending <- NULL; rv$metadata <- empty_interview_metadata(); invalidate_result()
     updateTextInput(session,"seq",value="E01")
     updateTextAreaInput(session,"raw",value="")
     updateTextAreaInput(session,"book",value="")
@@ -336,6 +344,56 @@ server <- function(input,output,session) {
     all_metadata <- rbind(rv$metadata[rv$metadata$sequence!=input$meta_seq,,drop=FALSE],parsed)
     rv$metadata <- validate_interview_metadata(all_metadata,rv$d)
     showNotification("Cabecera guardada en la sesión. Guarde el proyecto .pq para conservarla.",type="message")
+  }))
+  observe({
+    choices <- if(is.null(rv$d)) character() else unique(rv$d$sequence)
+    sel <- isolate(input$edit_seq)
+    updateSelectInput(session,"edit_seq",choices=choices,selected=if(length(sel) && sel %in% choices) sel else if(length(choices)) choices[1] else character())
+  })
+  observe({
+    choices <- if(is.null(rv$d) || is.null(input$edit_seq)) numeric() else rv$d$unit[rv$d$sequence==input$edit_seq]
+    sel <- isolate(input$edit_unit)
+    updateSelectInput(session,"edit_unit",choices=as.character(choices),selected=if(length(sel) && sel %in% as.character(choices)) sel else if(length(choices)) as.character(choices[1]) else character())
+  })
+  observeEvent(list(input$edit_seq,input$edit_unit),{
+    d <- isolate(rv$d)
+    if(is.null(d) || is.null(input$edit_seq) || is.null(input$edit_unit)) return()
+    i <- which(d$sequence==input$edit_seq & d$unit==suppressWarnings(as.numeric(input$edit_unit)))
+    if(length(i)==1) updateTextAreaInput(session,"edit_text",value=d$text[i])
+  },ignoreInit=FALSE)
+  apply_interview_edit <- function(edit) {
+    req(rv$d)
+    i <- which(rv$d$sequence==edit$sequence & rv$d$unit==edit$unit)
+    if(length(i)!=1 || !identical(rv$d[i,,drop=FALSE],edit$before))
+      stop("La unidad cambió mientras se editaba. Vuelva a seleccionarla y revise el texto.")
+    d <- rv$d; d$text[i] <- edit$text
+    code_names <- if(is.null(rv$book)) character() else rv$book$code
+    for(code in code_names) d[[code]][i] <- NA_integer_
+    rv$d <- d; invalidate_result()
+    showNotification("Texto actualizado. Guarde el proyecto .pq para conservarlo.",type="message")
+  }
+  observeEvent(input$save_interview_text,safe({
+    req(rv$d,input$edit_seq,input$edit_unit)
+    i <- which(rv$d$sequence==input$edit_seq & rv$d$unit==suppressWarnings(as.numeric(input$edit_unit)))
+    if(length(i)!=1) stop("Seleccione una unidad válida para editar.")
+    text <- input$edit_text
+    if(is.null(text) || length(text)!=1 || is.na(text) || !nzchar(trimws(text))) stop("El texto de la unidad no puede estar vacío.")
+    if(identical(text,rv$d$text[i])) {
+      showNotification("El texto no ha cambiado.",type="message"); return()
+    }
+    edit <- list(sequence=rv$d$sequence[i],unit=rv$d$unit[i],text=text,before=rv$d[i,,drop=FALSE])
+    code_names <- if(is.null(rv$book)) character() else rv$book$code
+    if(length(code_names) && any(!is.na(unlist(rv$d[i,code_names,drop=FALSE])))) {
+      rv$edit_pending <- edit
+      showModal(modalDialog(title="Revisar la codificación",
+        "Al guardar, los códigos de esta unidad quedarán sin revisar y se borrarán los resultados calculados. Las demás unidades no cambian.",
+        footer=tagList(actionButton("cancel_interview_edit","Cancelar"),actionButton("confirm_interview_edit","Guardar y revisar"))))
+    } else apply_interview_edit(edit)
+  }))
+  observeEvent(input$cancel_interview_edit,{ rv$edit_pending <- NULL; removeModal() })
+  observeEvent(input$confirm_interview_edit,safe({
+    req(rv$edit_pending); edit <- rv$edit_pending; rv$edit_pending <- NULL
+    removeModal(); apply_interview_edit(edit)
   }))
   observeEvent(input$csv,safe({
     b <- if(is.null(rv$book)) parse_book(input$book) else rv$book

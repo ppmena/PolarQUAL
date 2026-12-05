@@ -38,6 +38,8 @@ jobs:
         run: Rscript tests/test_formats.R
       - name: Interview metadata and partial project checks
         run: Rscript tests/test_interview_metadata.R
+      - name: Interview text editing checks
+        run: Rscript tests/test_interview_edit.R
       - name: Analysis readiness checks
         run: Rscript tests/test_analysis_readiness.R
       - name: Plot refresh and matrix selection checks

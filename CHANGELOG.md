@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## En desarrollo
+
+- Permite corregir el texto de una unidad de entrevista desde Corpus, con confirmación y revisión de sus códigos cuando ya estaba codificada. Invalida los resultados afectados y conserva la cabecera y las demás unidades.
+
 ## 0.4.3 experimental
 
 - Indica cuándo se está calculando, actualiza el gráfico al recalcular y permite mostrar varias matrices a la vez. Incorpora gráficos PNG para cada categoría focal en el ZIP y explica su contenido.
