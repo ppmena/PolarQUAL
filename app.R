@@ -38,10 +38,15 @@ ui <- navbarPage("PolarQUAL",id="workspace",
       .pq-library ul a:hover, .pq-library ul a:focus { text-decoration:none; background:#e9f1f3; }
       .pq-notice { padding:7px 15px; background:#e5eff0; font-size:12px; color:#405860; }
       .pq-summary { background:#fff; border:1px solid #d5dfe3; border-radius:4px; padding:20px; margin-top:18px; }
+      .pq-busy { margin:12px 0; padding:12px; background:#e5eff0; border-left:4px solid #347a78; }
+      .pq-busy[hidden] { display:none; }
+      .pq-busy::before { content:''; display:inline-block; width:15px; height:15px; margin-right:8px; border:2px solid #9bb9bb; border-top-color:#24696a; border-radius:50%; vertical-align:-2px; animation:pq-spin .8s linear infinite; }
+      @keyframes pq-spin { to { transform:rotate(360deg); } }
+      @media (prefers-reduced-motion:reduce) { .pq-busy::before { animation:none; } }
       .well { background:#fff; border:1px solid #d5dfe3; box-shadow:none; }
     "))),
     tags$script(src="i18n.js"),
-    tags$div(class="pq-notice","Versión experimental: validación metodológica completa pendiente. GPL-3.0; sin garantía.")),
+    tags$div(class="pq-notice","Versión 0.4.3 experimental: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía.")),
   navbarMenu("Proyecto",
     bslib::nav_item(actionLink("new_project","Nuevo proyecto")),
     bslib::nav_item(actionLink("open_project","Abrir proyecto…")),
@@ -110,13 +115,19 @@ ui <- navbarPage("PolarQUAL",id="workspace",
     numericInput("threshold","Umbral vectorial convencional",1.96,min=0,step=.01),
     checkboxInput("ack","Acepto que el motor es experimental y he revisado la matriz",FALSE),
     actionButton("run","Calcular"),
+    tags$div(id="analysis_busy",class="pq-busy",role="status",`aria-live`="polite",hidden="hidden",
+      "Calculando el análisis… Puede tardar unos momentos."),
     selectInput("focal","Categoría focal",choices=NULL),
-    selectInput("field","Matriz",choices=c("prospective","retrospective","radius","angle","quadrant","above_threshold")),
-    downloadButton("export","Exportar resultados ZIP")
+    selectInput("field","Matrices que desea ver",multiple=TRUE,selected="prospective",
+      choices=stats::setNames(c("prospective","retrospective","radius","angle","quadrant","above_threshold"),
+        c("Prospectiva","Retrospectiva","Radio",paste0(intToUtf8(193),"ngulo"),"Cuadrante","Supera umbral"))),
+    helpText("El cálculo genera todas las matrices; elija cuáles mostrar."),
+    downloadButton("export","Exportar resultados ZIP"),
+    helpText("El ZIP incluye todas las matrices, vectores, retardos, gráficos PNG, categorías, matriz codificada y configuración del análisis. No incluye los textos de las entrevistas; para guardar también entrevistas y cabeceras, utilice el proyecto .pq.")
   ),mainPanel(h3("Preparación del análisis"),uiOutput("analysis_readiness"),
     tableOutput("pending_units"),tags$hr(),
     h3("Resultados"),textOutput("status"),plotOutput("polar",height="500px"),
-    h4("Vectores"),tableOutput("vectors"),h4("Matriz"),tableOutput("matrix"),
+    h4("Vectores"),tableOutput("vectors"),h4("Matrices"),uiOutput("matrices"),
     h4("Retardos"),tableOutput("lags"),
     h4("Recuperar fragmentos"),selectInput("target","Categoría condicionada",choices=NULL),
     numericInput("trace_lag","Retardo",1,min=-20,max=20,step=1),
@@ -149,7 +160,10 @@ server <- function(input,output,session) {
         tags$li("En Codificación, revise cada unidad y confirme sus categorías."),
         tags$li("En Análisis, complete los pasos indicados y calcule.")),
       p("Guarde el .pq con frecuencia. Contiene texto, cabeceras y resultados disponibles sin cifrar."),
-      p("El motor es experimental: sus resultados requieren revisión metodológica."))),
+      p("El motor es experimental: sus resultados requieren revisión metodológica."),
+      p(tags$a("Código fuente y documentación en GitHub",href="https://github.com/ppmena/PolarQUAL",target="_blank",rel="noopener noreferrer")),
+      p("PolarQUAL se distribuye bajo GNU GPL versión 3 o posterior. Puedes usarlo, estudiarlo, modificarlo y distribuirlo, incluso comercialmente, conforme a sus condiciones. La autoría se conserva y las versiones derivadas distribuidas deben mantener una licencia compatible y ofrecer el código fuente."),
+      p(tags$a("Consultar la licencia completa",href="https://github.com/ppmena/PolarQUAL/blob/main/LICENSE",target="_blank",rel="noopener noreferrer")))),
     resumen=list(title="Ayuda: resumen",body=tagList(
       p("El resumen muestra el número de entrevistas, unidades y categorías y si hay un análisis disponible."),
       p("El menú Proyecto permite crear, abrir y guardar proyectos y acceder a los ejemplos."))),
@@ -404,6 +418,20 @@ server <- function(input,output,session) {
     request_replace(p)
   }))
   observe({ req(rv$book); updateSelectInput(session,"focal",choices=codes()); updateSelectInput(session,"target",choices=codes()) })
+  matrix_choices <- reactive({
+    values <- c("prospective","retrospective","radius","angle","quadrant","above_threshold")
+    labels <- if(identical(input$pref_language,"en")) c("Prospective","Retrospective","Radius","Angle","Quadrant","Above threshold") else
+      c("Prospectiva","Retrospectiva","Radio",paste0(intToUtf8(193),"ngulo"),"Cuadrante","Supera umbral")
+    stats::setNames(values,labels)
+  })
+  observeEvent(input$pref_language,{
+    updateSelectInput(session,"field",choices=matrix_choices(),selected=isolate(input$field))
+  },ignoreNULL=FALSE)
+  focal_display <- reactive({
+    req(rv$book)
+    selected <- input$focal
+    if(length(selected)==1L && !is.na(selected) && selected %in% rv$book$code) selected else rv$book$code[1]
+  })
   trace_data <- reactive({
     req(rv$result,rv$d,input$focal,input$target)
     validate(need(abs(input$trace_lag)<=rv$result$configuration$m,"Retardo fuera del análisis"))
@@ -413,14 +441,17 @@ server <- function(input,output,session) {
   output$trace_save <- downloadHandler(filename=function() "fragmentos-privados.csv",content=function(file) {
     write.csv(trace_data(),file,row.names=FALSE,fileEncoding="UTF-8")
   })
-  observeEvent(input$run,safe({
+  observeEvent(input$run,{
+    on.exit(session$sendCustomMessage("analysis-busy",FALSE),add=TRUE)
+    safe({
     req(rv$d,rv$book)
     if(!isTRUE(input$ack)) stop("Confirme la revision de la matriz y el estado experimental.")
     if(anyNA(rv$d[codes()])) stop("Hay unidades sin revisar. Complete la codificacion antes de calcular.")
     if(length(codes())>50) stop("Limite de 50 categorias en esta version")
     check_dimensions(rv$d,rv$book)
     rv$result <- analyze_polar(rv$d,codes(),input$m,input$threshold)
-  }))
+    })
+  })
   observeEvent(list(input$m,input$threshold),{
     if(!is.null(rv$restore_target)) {
       if(isTRUE(all.equal(input$m,rv$restore_target$m)) &&
@@ -436,11 +467,22 @@ server <- function(input,output,session) {
       "| Tablas con esperadas <5:",sum(rv$result$lags$sparse),
       "| Umbral descriptivo:",rv$result$configuration$threshold)
   })
-  output$polar <- renderPlot({req(rv$result,input$focal); plot_polar(rv$result$vectors,input$focal,rv$result$configuration$threshold,
+  output$polar <- renderPlot({req(rv$result); input$run; plot_polar(rv$result$vectors,focal_display(),rv$result$configuration$threshold,
     language=if(identical(input$pref_language,"en")) "en" else "es")})
-  output$vectors <- renderTable({req(rv$result,input$focal); subset(rv$result$vectors,focal==input$focal)},digits=4)
-  output$matrix <- renderTable({req(rv$result); rv$result$matrices[[input$field]]},rownames=TRUE,digits=4)
-  output$lags <- renderTable({req(rv$result,input$focal); subset(rv$result$lags,focal==input$focal)},digits=4)
+  output$vectors <- renderTable({req(rv$result); subset(rv$result$vectors,focal==focal_display())},digits=4)
+  for(field in c("prospective","retrospective","radius","angle","quadrant","above_threshold")) local({
+    key <- field
+    output[[paste0("matrix_",key)]] <- renderTable({req(rv$result); rv$result$matrices[[key]]},rownames=TRUE,digits=4)
+  })
+  output$matrices <- renderUI({
+    req(rv$result)
+    choices <- matrix_choices()
+    selected <- intersect(input$field,unname(choices))
+    if(!length(selected)) return(tags$p("Seleccione al menos una matriz para mostrarla."))
+    tagList(lapply(selected,function(key) tagList(
+      h5(names(choices)[match(key,choices)]),tableOutput(paste0("matrix_",key)))))
+  })
+  output$lags <- renderTable({req(rv$result); subset(rv$result$lags,focal==focal_display())},digits=4)
   output$export <- downloadHandler(filename=function() "polarqual-resultados.zip",content=function(file) {
     req(rv$result)
     dir <- tempfile("polarqual-"); dir.create(dir); on.exit(unlink(dir,recursive=TRUE),add=TRUE)
@@ -450,7 +492,16 @@ server <- function(input,output,session) {
     write.csv(rv$book,file.path(dir,"codebook.csv"),row.names=FALSE)
     write.csv(rv$d[setdiff(names(rv$d),"text")],file.path(dir,"events.csv"),row.names=FALSE)
     writeLines(c(capture.output(dput(rv$result$configuration)),capture.output(sessionInfo())),file.path(dir,"configuration.txt"))
-    zip::zipr(file,list.files(dir,full.names=TRUE))
+    plots_dir <- file.path(dir,"graficos"); dir.create(plots_dir)
+    write_graph <- function(focal) {
+      grDevices::png(file.path(plots_dir,paste0(focal,".png")),width=1200,height=1200,res=144)
+      on.exit(grDevices::dev.off(),add=TRUE)
+      plot_polar(rv$result$vectors,focal,rv$result$configuration$threshold,
+        language=if(identical(input$pref_language,"en")) "en" else "es")
+    }
+    for(focal in codes()) write_graph(focal)
+    archive <- file.path(normalizePath(dirname(file),mustWork=TRUE),basename(file))
+    zip::zipr(archive,files=list.files(dir,recursive=TRUE),root=dir,mode="mirror")
   })
   observeEvent(list(input$a,input$b),{ rv$agreement <- NULL },ignoreInit=TRUE)
   observeEvent(input$agreement,safe({

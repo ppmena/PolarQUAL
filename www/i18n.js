@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // PolarQUAL interface localization. User-entered text and table values are never translated.
 (() => {
   const dictionary = {
@@ -23,11 +24,14 @@
   "Cargar ejemplo breve": "Load short example",
   "Cargar ejemplo completo": "Load complete example",
   "Ayuda general": "General help",
+  "Código fuente y documentación en GitHub": "Source code and documentation on GitHub",
+  "PolarQUAL se distribuye bajo GNU GPL versión 3 o posterior. Puedes usarlo, estudiarlo, modificarlo y distribuirlo, incluso comercialmente, conforme a sus condiciones. La autoría se conserva y las versiones derivadas distribuidas deben mantener una licencia compatible y ofrecer el código fuente.": "PolarQUAL is licensed under GNU GPL version 3 or later. You may use, study, modify and distribute it, including commercially, under its terms. Authorship is retained and distributed modified versions must use a compatible license and provide source code.",
+  "Consultar la licencia completa": "Read the full license",
   "Cerrar": "Close",
   "Cancelar": "Cancel",
   "Sustituir": "Replace",
   "Crear proyecto vacio": "Create empty project",
-  "Versión experimental: validación metodológica completa pendiente. GPL-3.0; sin garantía.": "Experimental version: full methodological validation is pending. GPL-3.0; no warranty.",
+  "Versión 0.4.3 experimental: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía.": "Experimental version 0.4.3: full methodological validation is pending. GPL-3.0 or later; no warranty.",
   "Proyecto actual": "Current project",
   "Utilice Proyecto para crear, abrir o guardar un archivo .pq. La biblioteca de ejemplos está en Proyecto.": "Use Project to create, open or save a .pq file. The examples library is under Project.",
   "Continúe en Entrevista, Categorías, Codificación o Análisis mediante la barra superior.": "Continue with Interview, Categories, Coding or Analysis using the top bar.",
@@ -69,6 +73,7 @@
   "Estado de codificación": "Coding status",
   "Ayuda de análisis": "Analysis help",
   "Antes de calcular": "Before calculating",
+  "Calculando el análisis… Puede tardar unos momentos.": "Calculating the analysis… This may take a few moments.",
   "Importe entrevistas y aplique un libro de categorías.": "Import interviews and apply a codebook.",
   "Revise y confirme todas las unidades en Codificación.": "Review and confirm all units in Coding.",
   "Seleccione los retardos y el umbral; revise la matriz.": "Choose lags and threshold; review the matrix.",
@@ -81,7 +86,12 @@
   "Categoria focal": "Focal category",
   "Categoría focal": "Focal category",
   "Matriz": "Matrix",
+  "Matrices": "Matrices",
+  "Matrices que desea ver": "Matrices to display",
+  "El cálculo genera todas las matrices; elija cuáles mostrar.": "The calculation generates all matrices; choose which ones to display.",
+  "Seleccione al menos una matriz para mostrarla.": "Select at least one matrix to display.",
   "Exportar resultados ZIP": "Export results ZIP",
+  "El ZIP incluye todas las matrices, vectores, retardos, gráficos PNG, categorías, matriz codificada y configuración del análisis. No incluye los textos de las entrevistas; para guardar también entrevistas y cabeceras, utilice el proyecto .pq.": "The ZIP includes all matrices, vectors, lags, PNG charts, categories, coded matrix and analysis settings. It does not include interview text; use the .pq project to also save interviews and headers.",
   "Preparación del análisis": "Analysis readiness",
   "Resultados": "Results",
   "Vectores": "Vectors",
@@ -204,6 +214,17 @@
   };
   let language = localStorage.getItem('polarqual-language') === 'en' ? 'en' : 'es';
   let changing = false;
+  let analysisBusy = false;
+  function setAnalysisBusy(active) {
+    analysisBusy = !!active;
+    const indicator = document.querySelector('#analysis_busy');
+    const button = document.querySelector('#run');
+    if (indicator) indicator.hidden = !analysisBusy;
+    if (button && !analysisBusy) button.disabled = false;
+    if (analysisBusy) window.setTimeout(() => {
+      if (analysisBusy && button) button.disabled = true;
+    }, 0);
+  }
   function translateDynamic(text) {
     if (dictionary[text]) return dictionary[text];
     let x = text;
@@ -253,12 +274,19 @@
   }
   function init() {
     refresh(document.body);
+    document.addEventListener('click',function(event){
+      if (!event.target.closest('#run')) return;
+      if (analysisBusy) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      setAnalysisBusy(true);
+    },true);
     new MutationObserver(() => refresh(document.body)).observe(document.body,{childList:true,characterData:true,subtree:true});
     $(document).on('shiny:connected',function(){
       Shiny.addCustomMessageHandler('pq-language', setLanguage);
+      Shiny.addCustomMessageHandler('analysis-busy', setAnalysisBusy);
       Shiny.setInputValue('pref_language', language, {priority:'event'});
       refresh(document.body);
     });
+    $(document).on('shiny:disconnected',function(){ setAnalysisBusy(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

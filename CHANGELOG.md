@@ -1,6 +1,8 @@
 # Historial de cambios
 
-## En desarrollo
+## 0.4.3 experimental
+
+- Indica cuándo se está calculando, actualiza el gráfico al recalcular y permite mostrar varias matrices a la vez. Incorpora gráficos PNG para cada categoría focal en el ZIP y explica su contenido.
 
 - Añade ayuda general y contextual, opciones de idioma en español e inglés y reorganiza los menús Proyecto y Entrevista.
 - La vista de entrevistas muestra únicamente texto y cabeceras; las matrices codificadas se gestionan en Codificación.

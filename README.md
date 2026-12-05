@@ -4,12 +4,12 @@
 
 Software científico libre y de código abierto para organizar entrevistas transcritas, construir instrumentos de observación, codificar material discursivo y explorar relaciones secuenciales mediante coordenadas polares en R.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.2%20experimental-amber)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.3%20experimental-amber)
 ![Lenguaje](https://img.shields.io/badge/lenguaje-R-276DC3)
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
-![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
+![Licencia](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue)
 
-**Última versión publicada:** 0.4.2 experimental · **Versión en desarrollo:** 0.4.3-dev · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
+**Versión actual:** 0.4.3 experimental · **Licencia:** GPL v3 o posterior · **Idiomas de la interfaz:** español e inglés. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
 
 Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere PolarQUAL 0.4.2 o posterior: la versión 0.4.1 no admite proyectos de esquema 3.
 
@@ -89,9 +89,9 @@ La elección de las unidades, la definición de categorías y la interpretación
 
 **Implementado** significa que existe código para la funcionalidad; no equivale a pruebas superadas o a validación científica.
 
-| Módulo | Funcionalidad | Estado en 0.4.2 |
+| Módulo | Funcionalidad | Estado en 0.4.3 |
 |---|---|---|
-| Corpus | Importación de TXT, Markdown y DOCX simple | Implementado, sin pruebas de ejecución confirmadas |
+| Corpus | Importación de TXT, Markdown y DOCX simple | Implementado y probado |
 | Segmentación | Líneas y párrafos | Básica |
 | Instrumento | Códigos, definiciones, dimensiones | Implementado |
 | Reglas | Exclusividad y exhaustividad por dimensión | Implementado |
@@ -523,7 +523,7 @@ Si X=3 y Y=4, entonces r=5, el ángulo es aproximadamente 53,13° y el vector pe
 
 ### 12.1. Configuración de la interfaz
 
-En **Análisis**, configure entre 1 y 20 retardos por dirección (5 por defecto); el motor programático admite hasta 100. Revise la codificación, acepte la advertencia experimental y pulse **Calcular**. La interfaz limita el cálculo a 50 categorías.
+En **Análisis**, configure entre 1 y 20 retardos por dirección (5 por defecto); el motor programático admite hasta 100. Revise la codificación, acepte la advertencia experimental y pulse **Calcular**. Un indicador permanece visible durante el cálculo. Puede seleccionar varias matrices para mostrarlas a la vez; se calculan todas con independencia de la selección. La interfaz limita el cálculo a 50 categorías.
 
 Se calculan todas las parejas ordenadas de categorías, incluidas las autorrelaciones. Con C categorías y m retardos, se generan C² vectores y C²(2m+1) filas de retardos.
 
@@ -589,6 +589,8 @@ Al abrir un proyecto, se restauran los retardos y el umbral guardados, así como
 El lector admite también proyectos de esquemas 1, 2 y 3; los de esquemas 1 y 2 no contienen resultados ni parámetros de análisis y deben recalcularse. Los proyectos nuevos de esquema 4 no se abren en versiones anteriores que solo admiten hasta el esquema 3. No se almacenan historial de cambios ni documentos originales completos.
 
 ### 13.2. Exportar resultados
+
+El ZIP de resultados incluye todas las matrices calculadas, vectores, retardos, gráficos PNG para todas las categorías focales, libro de categorías, matriz codificada sin texto y configuración. No incluye los textos ni las cabeceras de las entrevistas; guarde un proyecto `.pq` para conservarlos.
 
 | Acción | Salida |
 |---|---|
@@ -732,6 +734,7 @@ Rscript tests/test_functional.R
 Rscript tests/test_formats.R
 Rscript tests/test_interview_metadata.R
 Rscript tests/test_analysis_readiness.R
+Rscript tests/test_plot_and_matrices.R
 ~~~
 
 Desde RStudio:
@@ -841,7 +844,7 @@ Para contribuir, cree una rama de trabajo a partir de main, realice cambios acot
 
 Mientras no exista una publicación específica o una versión archivada con DOI, puede citarse provisionalmente el software a través de su repositorio, identificando el commit empleado. No se atribuye autoría académica individual sin confirmación de los responsables.
 
-> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.2 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
+> PolarQUAL. (s. f.). *PolarQUAL: Qualitative and Mixed Methods Polar Coordinate Analysis* (versión 0.4.3 experimental) [Software]. GitHub. https://github.com/ppmena/PolarQUAL
 
 Esta referencia es una propuesta provisional, no una cita oficial con DOI. Añada las fuentes metodológicas pertinentes y describa en su manuscrito el estado experimental del software, la unidad de análisis, las reglas de codificación, el procedimiento y las convenciones estadísticas.
 
@@ -903,7 +906,9 @@ Sackett, G. P. (1980). Lag sequential analysis as a data reduction technique in 
 
 ## 23. Licencia
 
-PolarQUAL se distribuye conforme a la licencia GNU General Public License, versión 3, recogida en [LICENSE](LICENSE). Los archivos fuente incorporan el identificador SPDX GPL-3.0-or-later. Consulte las condiciones de la licencia antes de redistribuir o modificar el software.
+El material original de PolarQUAL se distribuye bajo la GNU General Public License, versión 3 o posterior, recogida en [LICENSE](LICENSE). Los archivos fuente llevan el identificador SPDX `GPL-3.0-or-later`. La licencia permite el uso, la modificación y la distribución, incluso comercial, bajo sus condiciones y mantiene los avisos de autoría. Quien distribuya versiones modificadas debe respetar sus obligaciones de licencia y disponibilidad del código fuente.
+
+La [guía de idUS para software](https://guiasbus.us.es/idus/software) recomienda CC BY y establece un depósito delegado por la Biblioteca con licencia no exclusiva de distribución. Antes de depositar esta versión GPL, consulte con idUS la licencia de reutilización y los metadatos aplicables; no se presupone que el depósito o la aceptación se hayan realizado.
 
 El código se ofrece sin garantía. No implica patrocinio ni aval de los autores de las referencias citadas. Las licencias de las dependencias y de los materiales científicos son independientes.
 

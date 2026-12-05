@@ -33,10 +33,13 @@ shiny::testServer(app$serverFuncSource(), {
   stopifnot(nrow(trace)==3L,all(trace$unit_target-trace$unit_focal==1))
   exported <- output$export
   members <- utils::unzip(exported,list=TRUE)$Name
-  stopifnot(all(c("vectors.csv","lags.csv","events.csv","codebook.csv","configuration.txt") %in% members))
+  stopifnot(all(c("vectors.csv","lags.csv","events.csv","codebook.csv","configuration.txt","graficos/X.png","graficos/Y.png") %in% members))
   outdir <- file.path(tmp,"export"); dir.create(outdir)
   utils::unzip(exported,exdir=outdir)
   stopifnot(!"text" %in% names(read.csv(file.path(outdir,"events.csv"))))
+  con <- file(file.path(outdir,"graficos","X.png"),"rb")
+  signature <- readBin(con,"raw",8); close(con)
+  stopifnot(identical(signature,as.raw(c(137,80,78,71,13,10,26,10))))
   csv <- output$save
   project <- output$project_save
   saved <- load_project(project)

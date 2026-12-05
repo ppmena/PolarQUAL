@@ -1,5 +1,11 @@
 # Roadmap
 
+## 0.4.3 experimental
+- Interfaz con menús, ayuda contextual e idiomas español e inglés.
+- Cabeceras de entrevistas y proyectos parciales en el esquema 4 de `.pq`.
+- Aviso de unidades pendientes, indicador de cálculo, varias matrices y gráficos PNG en el ZIP.
+- Código del proyecto bajo GPL versión 3 o posterior.
+
 ## 0.4.2 experimental
 - Núcleo R para pares binarios y vectores.
 - Shiny local: TXT, segmentación por líneas, libro de códigos, codificación manual, CSV, acuerdo por código, matrices y exportaciones.
@@ -17,5 +23,5 @@
 - Flujo multiobservador, consenso y acuerdo de segmentación.
 - Comparación entre grupos, redes y análisis de sensibilidad.
 - Permutaciones y bootstrap por entrevista con modelos nulos explícitos; inferencia y multiplicidad.
-- Informes Quarto, empaquetado multiplataforma, internacionalización y evaluación de privacidad.
+- Informes Quarto, empaquetado multiplataforma, ampliación de idiomas y evaluación de privacidad.
 - IA local opcional, solo sugerencias revisadas por humanos.
