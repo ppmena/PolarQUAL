@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Evita desconexiones al sustituir un proyecto mientras hay seleccionada una entrevista del proyecto anterior.
+
 - Presenta crear, abrir y guardar proyectos y la biblioteca mediante menús desplegables accesibles desde cualquier área de trabajo.
 
 - Muestra una vista previa de cada unidad en el selector, el fragmento completo y controles para avanzar o retroceder durante la codificación.

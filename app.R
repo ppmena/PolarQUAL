@@ -248,6 +248,7 @@ server <- function(input,output,session) {
   observe({
     req(rv$d,input$sequence)
     rows <- rv$d[rv$d$sequence==input$sequence,,drop=FALSE]
+    req(nrow(rows)>0)
     choices <- rows$unit
     labels <- paste0(choices," — ",substr(gsub("[\r\n]+"," ",rows$text),1,90))
     sel <- isolate(input$unit)
