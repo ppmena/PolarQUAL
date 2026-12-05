@@ -59,12 +59,33 @@ validate_agreement <- function(agreement,codes) {
   agreement
 }
 
-save_project_sqlite <- function(path, events, book, result=NULL, settings=NULL, agreement=NULL) {
-  book <- normalize_book(book)
-  events <- validate_events(events,book$code)
-  check_dimensions(events,book)
-  if(!"text" %in% names(events)) events$text <- rep("",nrow(events))
-  stopifnot(is.character(events$text),!anyNA(events$text),!file.exists(path))
+empty_interview_metadata <- function() data.frame(sequence=character(),field=character(),value=character(),stringsAsFactors=FALSE)
+validate_interview_metadata <- function(metadata,events) {
+  if(is.null(metadata)) return(empty_interview_metadata())
+  if(!is.data.frame(metadata) || !identical(names(metadata),c("sequence","field","value"))) stop("Cabeceras de entrevista invalidas")
+  for(n in names(metadata)) metadata[[n]] <- as.character(metadata[[n]])
+  if(anyNA(metadata) || any(!nzchar(trimws(metadata$sequence))) ||
+     any(!nzchar(trimws(metadata$field))) || any(grepl("[:\r\n]",metadata$field)) ||
+     any(grepl("[\r\n]",metadata$value)) ||
+     anyDuplicated(data.frame(sequence=metadata$sequence,field=tolower(trimws(metadata$field)))) ||
+     (nrow(metadata)>0 && (is.null(events) || !all(metadata$sequence %in% events$sequence))))
+    stop("Cabeceras de entrevista invalidas o sin entrevista correspondiente")
+  rownames(metadata) <- NULL
+  metadata
+}
+
+save_project_sqlite <- function(path, events, book, result=NULL, settings=NULL, agreement=NULL, metadata=NULL) {
+  if(!is.null(book)) book <- normalize_book(book)
+  codes <- if(is.null(book)) character() else book$code
+  if(!is.null(events)) {
+    events <- validate_events(events,codes)
+    if(!is.null(book)) check_dimensions(events,book)
+    if(!"text" %in% names(events)) events$text <- rep("",nrow(events))
+    stopifnot(is.character(events$text),!anyNA(events$text))
+  }
+  metadata <- validate_interview_metadata(metadata,events)
+  if((!is.null(result) || !is.null(agreement)) && (is.null(book) || is.null(events))) stop("Los resultados requieren corpus y categorias")
+  stopifnot(!file.exists(path))
   if(is.null(settings) && !is.null(result)) settings <- result$configuration[c("m","threshold")]
   if(!is.null(settings)) settings <- validate_analysis_settings(settings)
   if(!is.null(result)) result <- restore_analysis(result$lags,result$vectors,result$configuration,book$code,settings)
@@ -73,12 +94,16 @@ save_project_sqlite <- function(path, events, book, result=NULL, settings=NULL, 
   success <- FALSE
   on.exit({DBI::dbDisconnect(con); if(!success) unlink(path)},add=TRUE)
   DBI::dbWithTransaction(con,{
-    DBI::dbWriteTable(con,"codebook",book)
-    DBI::dbWriteTable(con,"segments",events[c("sequence","unit","text")])
-    coding <- do.call(rbind,lapply(book$code,function(code)
-      data.frame(sequence=events$sequence,unit=events$unit,code=code,value=as.integer(events[[code]]))))
+    stored_book <- if(is.null(book)) data.frame(code=character(),definition=character(),dimension=character(),exclusive=logical(),exhaustive=logical()) else book
+    segments <- if(is.null(events)) data.frame(sequence=character(),unit=numeric(),text=character()) else events[c("sequence","unit","text")]
+    DBI::dbWriteTable(con,"codebook",stored_book)
+    DBI::dbWriteTable(con,"segments",segments)
+    coding <- if(!is.null(events) && length(codes)) do.call(rbind,lapply(codes,function(code)
+      data.frame(sequence=events$sequence,unit=events$unit,code=code,value=as.integer(events[[code]])))) else
+      data.frame(sequence=character(),unit=numeric(),code=character(),value=integer())
     DBI::dbWriteTable(con,"coding",coding)
-    DBI::dbWriteTable(con,"manifest",data.frame(schema_version=3L))
+    DBI::dbWriteTable(con,"interview_metadata",metadata)
+    DBI::dbWriteTable(con,"manifest",data.frame(schema_version=4L))
     if(!is.null(settings)) DBI::dbWriteTable(con,"analysis_settings",data.frame(m=settings$m,threshold=settings$threshold))
     if(!is.null(result)) {
       DBI::dbWriteTable(con,"analysis_configuration",data.frame(m=result$configuration$m,
@@ -99,27 +124,32 @@ load_project_sqlite <- function(path) {
   types <- DBI::dbGetQuery(con,"SELECT name,type FROM sqlite_master")
   stopifnot(all(c("codebook","segments","coding","manifest") %in% types$name[types$type=="table"]))
   manifest <- DBI::dbReadTable(con,"manifest")
-  stopifnot(nrow(manifest)==1,length(manifest$schema_version)==1,as.integer(manifest$schema_version) %in% c(1L,2L,3L))
+  stopifnot(nrow(manifest)==1,length(manifest$schema_version)==1,as.integer(manifest$schema_version) %in% c(1L,2L,3L,4L))
   book <- DBI::dbReadTable(con,"codebook")
-  book <- normalize_book(book)
+  if(nrow(book)) book <- normalize_book(book) else book <- NULL
+  codes <- if(is.null(book)) character() else book$code
   d <- DBI::dbReadTable(con,"segments")
   stopifnot(identical(names(d),c("sequence","unit","text")),is.character(d$text),!anyNA(d$text))
   coding <- DBI::dbReadTable(con,"coding")
   stopifnot(identical(names(coding),c("sequence","unit","code","value")),
     !anyNA(coding[c("sequence","unit","code")]),
     !anyDuplicated(coding[c("sequence","unit","code")]),
-    all(coding$code %in% book$code),nrow(coding)==nrow(d)*nrow(book))
-  d <- validate_events(add_codes(d,book$code),book$code)
-  for(code in book$code) {
+    all(coding$code %in% codes),nrow(coding)==nrow(d)*length(codes))
+  if(nrow(d)) d <- validate_events(add_codes(d,codes),codes) else d <- NULL
+  if(!is.null(d)) for(code in codes) {
     z <- coding[coding$code==code,,drop=FALSE]
     z <- z[order(z$sequence,z$unit),,drop=FALSE]
     stopifnot(identical(as.character(z$sequence),as.character(d$sequence)),
       identical(as.numeric(z$unit),as.numeric(d$unit)))
     d[[code]] <- z$value
   }
-  d <- validate_events(d,book$code)
-  check_dimensions(d,book)
+  if(!is.null(d)) {
+    d <- validate_events(d,codes)
+    if(!is.null(book)) check_dimensions(d,book)
+  }
   tables <- types$name[types$type=="table"]
+  if(as.integer(manifest$schema_version)==4L && !"interview_metadata" %in% tables) stop("Faltan las cabeceras del proyecto")
+  metadata <- if("interview_metadata" %in% tables) validate_interview_metadata(DBI::dbReadTable(con,"interview_metadata"),d) else empty_interview_metadata()
   analysis_tables <- c("analysis_configuration","analysis_lags","analysis_vectors")
   if(any(analysis_tables %in% tables) && !all(analysis_tables %in% tables))
     stop("El analisis guardado esta incompleto")
@@ -130,17 +160,17 @@ load_project_sqlite <- function(path) {
                      configuration,book$code,settings)
   } else NULL
   agreement <- if("agreement_results" %in% tables) validate_agreement(DBI::dbReadTable(con,"agreement_results"),book$code) else NULL
-  list(events=d,book=book,result=result,settings=settings,agreement=agreement)
+  list(events=d,book=book,result=result,settings=settings,agreement=agreement,metadata=metadata)
 }
 
-save_project <- function(path, events, book, result=NULL, settings=NULL, agreement=NULL) {
+save_project <- function(path, events, book, result=NULL, settings=NULL, agreement=NULL, metadata=NULL) {
   stopifnot(length(path)==1,!file.exists(path))
   # zip::zipr changes its working directory to root, so its output must be absolute.
   path <- file.path(normalizePath(dirname(path),mustWork=TRUE),basename(path))
   dir <- tempfile("polarqual-project-")
   dir.create(dir)
   on.exit(unlink(dir,recursive=TRUE),add=TRUE)
-  save_project_sqlite(file.path(dir,"project.sqlite"),events,book,result,settings,agreement)
+  save_project_sqlite(file.path(dir,"project.sqlite"),events,book,result,settings,agreement,metadata)
   success <- FALSE
   on.exit(if(!success && file.exists(path)) unlink(path),add=TRUE)
   zip::zipr(zipfile=path,files="project.sqlite",root=dir)

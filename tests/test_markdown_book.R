@@ -22,7 +22,7 @@ app <- source("app.R")$value
 shiny::testServer(app$serverFuncSource(), {
   session$setInputs(book="ANS | Ansiedad\nAPO | Apoyo\nCAL | Calma",
     seq="S1",raw="Primera unidad\nSegunda unidad",add=1)
-  stopifnot(!is.null(rv$d),nrow(rv$d)==2L,all(is.na(rv$d$ANS)))
+  stopifnot(!is.null(rv$d),nrow(rv$d)==2L,is.null(rv$book),!"ANS" %in% names(rv$d))
   f <- tempfile(fileext=".md")
   writeLines("- X | Primera\n- Y | Segunda",f,useBytes=TRUE)
   session$setInputs(book_md=data.frame(name="libro.md",size=file.info(f)$size,

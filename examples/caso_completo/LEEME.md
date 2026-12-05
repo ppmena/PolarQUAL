@@ -14,7 +14,7 @@ Este caso es totalmente ficticio y se ha creado para practicar con PolarQUAL. In
 ## Abrir el proyecto completo
 
 1. Abra una versión de PolarQUAL que admita proyectos de esquema 3 y resultados guardados.
-2. En **Inicio → Abrir proyecto guardado**, seleccione `proyecto_ejemplo.pq`.
+2. En **Proyecto → Abrir proyecto**, seleccione `proyecto_ejemplo.pq`.
 3. En **Codificación**, elija una entrevista y una unidad para ver sus códigos.
 4. En **Análisis**, explore la categoría focal y las matrices; el cálculo ya está guardado.
 

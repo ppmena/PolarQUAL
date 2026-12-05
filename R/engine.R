@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Exploratory binary event-pair engine; not yet benchmarked against HOISAN.
 validate_events <- function(d, codes) {
-  stopifnot(is.data.frame(d), length(codes)>0, !anyDuplicated(codes),
+  stopifnot(is.data.frame(d), is.character(codes), !anyDuplicated(codes),
             all(c("sequence","unit",codes) %in% names(d)),
             !anyDuplicated(names(d)), nrow(d)>0,
             !anyNA(d$sequence), all(nzchar(as.character(d$sequence))),
@@ -57,6 +57,7 @@ polar_vector <- function(zp,zr,threshold=1.96) {
              quadrant=q,above_threshold=r>threshold)
 }
 analyze_polar <- function(d,codes,m=5,threshold=1.96) {
+  stopifnot(length(codes)>0)
   stopifnot(length(m)==1,is.finite(m),m>=1,m==as.integer(m),m<=100, length(threshold)==1,is.finite(threshold),threshold>=0)
   d <- validate_events(d,codes)
   lags <- c(seq.int(-m,-1),0L,seq_len(m))

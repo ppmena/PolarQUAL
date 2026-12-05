@@ -2,7 +2,13 @@
 
 ## En desarrollo
 
-- Reorganiza la aplicación en Inicio, Corpus y Categorías; incorpora la biblioteca de ejemplos y la confirmación al sustituir el trabajo.
+- Presenta crear, abrir y guardar proyectos y la biblioteca mediante menús desplegables accesibles desde cualquier área de trabajo.
+
+- Muestra una vista previa de cada unidad en el selector, el fragmento completo y controles para avanzar o retroceder durante la codificación.
+- Importa y permite editar cabeceras sencillas de entrevistas TXT/MD; las conserva en los proyectos de esquema 4, compatibles con la lectura de esquemas anteriores.
+- Permite guardar proyectos parciales sin corpus o sin categorías y evita crear categorías automáticamente al añadir entrevistas.
+
+- Reorganiza la aplicación con menús Proyecto y Biblioteca y áreas separadas de Corpus y Categorías; incorpora ejemplos y la confirmación al sustituir el trabajo.
 - Corrige la importación de matrices para usar el libro de categorías aplicado y descarta el acuerdo anterior al cambiar los archivos de codificadores.
 - Restablece los parámetros de análisis al crear un proyecto nuevo.
 - Añade pruebas funcionales de los flujos Shiny, formatos y entradas inválidas a la integración continua.

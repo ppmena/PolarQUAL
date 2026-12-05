@@ -9,13 +9,15 @@ Software científico libre y de código abierto para organizar entrevistas trans
 ![Interfaz](https://img.shields.io/badge/interfaz-Shiny-008080)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0-blue)
 
-**Versión actual:** 0.4.2 experimental · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
+**Última versión publicada:** 0.4.2 experimental · **Versión en desarrollo:** 0.4.3-dev · **Licencia:** GNU GPL v3 · **Idioma de la interfaz:** español. Consulte las [versiones publicadas](https://github.com/ppmena/PolarQUAL/releases).
 
 Esta versión incorpora proyectos `.pq` en formato ZIP que conservan resultados y parámetros, la creación de proyectos vacíos y la importación de libros de códigos en Markdown. Consulte el [historial de cambios](CHANGELOG.md) y el [ejemplo completo](examples/caso_completo/LEEME.md), con entrevistas, codificación y análisis guardado. El proyecto de ejemplo requiere PolarQUAL 0.4.2 o posterior: la versión 0.4.1 no admite proyectos de esquema 3.
 
 > **Advertencia científica:** PolarQUAL es una aplicación en desarrollo. Su motor actual implementa un análisis exploratorio de pares binarios con retardos positivos y negativos, residuos ajustados y transformación vectorial. Se han ejecutado pruebas automatizadas locales, pero todavía no se ha demostrado la equivalencia numérica con HOISAN o GSEQ ni la implementación exacta de la retrospectividad genuina de Anguera. La validación externa sigue pendiente. No utilizar esta versión como software estadístico validado ni como única base de conclusiones confirmatorias.
 
-[Descargar código fuente ZIP](https://github.com/ppmena/PolarQUAL/archive/refs/heads/main.zip) · [Código fuente](https://github.com/ppmena/PolarQUAL) · [Metodología](docs/metodologia.md) · [Hoja de ruta](ROADMAP.md) · [Comunicar errores](https://github.com/ppmena/PolarQUAL/issues)
+[Abrir PolarQUAL en Posit Connect Cloud](https://01a24714-a48e-4a3e-240b-40b11ae92222.share.connect.posit.cloud/) · [Descargar código fuente ZIP](https://github.com/ppmena/PolarQUAL/archive/refs/heads/main.zip) · [Código fuente](https://github.com/ppmena/PolarQUAL) · [Metodología](docs/metodologia.md) · [Hoja de ruta](ROADMAP.md) · [Comunicar errores](https://github.com/ppmena/PolarQUAL/issues)
+
+La aplicación en Connect Cloud es pública y procesa allí los datos que se cargan. La publicación se realiza de forma manual y no se actualiza automáticamente con los cambios de GitHub. Evite cargar datos sensibles sin una evaluación previa de privacidad.
 
 ## Índice
 
@@ -181,7 +183,7 @@ Para detenerla, utilice Stop en RStudio o Ctrl+C en la terminal. **Guarde el pro
 La aplicación incorpora un ejemplo determinista con cuatro secuencias sintéticas de 60 unidades y tres códigos (ANS, APO y CAL). No contiene datos de participantes.
 
 1. Abra PolarQUAL.
-2. En **Inicio → Biblioteca de ejemplos**, pulse **Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
+2. En **Biblioteca → Cargar ejemplo breve**. Si ya hay un corpus, confirme la sustitución. También puede abrir el ejemplo completo con sus resultados guardados.
 3. Examine el libro de códigos y la matriz.
 4. En **Codificación**, seleccione una entrevista y una unidad para inspeccionar el texto y sus códigos.
 5. En **Análisis**, deje inicialmente cinco retardos por dirección y el umbral 1,96.
@@ -200,7 +202,7 @@ El ejemplo está diseñado para ejercitar la interfaz, no para demostrar signifi
 | Formato | Tratamiento |
 |---|---|
 | TXT | Una unidad por línea no vacía, UTF-8 |
-| Markdown (.md) | Texto literal, una unidad por línea; no se interpreta la sintaxis Markdown |
+| Markdown (.md) | Una unidad por línea; cabecera opcional y resto de sintaxis literal |
 | DOCX | Una unidad por párrafo; documentos con elementos no admitidos se rechazan |
 | Texto pegado | Una unidad por línea con identificador elegido por el investigador |
 | CSV | Matriz codificada, separada por comas |
@@ -222,6 +224,22 @@ Mi hermana me ayuda a organizar las actividades.
 A veces me cuesta hablar de lo que me ocurre.
 Cuando recibo apoyo me siento más tranquila.
 ~~~
+
+Los archivos TXT y MD pueden incluir una cabecera opcional al principio, delimitada por líneas `---`. Utilice un campo `Nombre: valor` por línea; se aceptan nombres personalizados y valores con dos puntos. La cabecera no se convierte en unidades de análisis:
+
+~~~text
+---
+Entrevistado: P01
+Entrevistador: Investigadora
+Fecha: 2026-01-02
+Lugar: Sala 1
+---
+
+Últimamente me siento nerviosa antes de salir.
+Mi hermana me ayuda a organizar las actividades.
+~~~
+
+Consulte [una entrevista de ejemplo con cabecera](examples/entrevista_con_cabecera.md). En **Corpus → Datos de la entrevista** se pueden revisar y editar los campos; pulse **Guardar cabecera** y después guarde el `.pq`. Evite datos identificativos innecesarios: el proyecto no está cifrado. El formato es una lista simple de campos de una línea, no admite estructuras YAML anidadas.
 
 Cada archivo recibe como identificador de secuencia su nombre sin extensión. Use nombres únicos, como E01.txt y E02.txt. En texto pegado, indique el identificador de forma explícita.
 
@@ -333,8 +351,8 @@ PolarQUAL almacena una definición breve, dimensión y reglas; aún no dispone d
 
 En **Codificación**:
 
-1. Seleccione la entrevista y la unidad.
-2. Lea el fragmento original.
+1. Seleccione la entrevista y la unidad; el desplegable muestra un avance del texto. Use **Anterior** y **Siguiente** para recorrerlas.
+2. Lea el fragmento completo, que cambia al seleccionar otra unidad.
 3. Marque todas las categorías presentes.
 4. Pulse **Confirmar codificación completa**.
 5. Repita para todas las unidades.
@@ -545,17 +563,20 @@ Use estos resultados para identificar patrones, contraejemplos y casos discrepan
 
 ### 13.1. Guardar y abrir proyectos
 
-En Inicio, **Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP real con una base `project.sqlite`. Puede abrirlo mediante **Abrir proyecto**; también se admiten las instantáneas SQLite anteriores `.polarqual` y `.sqlite`. Si ya hay un corpus, abrir un proyecto pide confirmación antes de sustituirlo.
+En **Proyecto → Guardar proyecto .pq** descarga un archivo `.pq`, que es un ZIP real con una base `project.sqlite`. Puede abrirlo mediante **Proyecto → Abrir proyecto**; también se admiten las instantáneas SQLite anteriores `.polarqual` y `.sqlite`. Si ya hay un corpus, abrir un proyecto pide confirmación antes de sustituirlo.
 
 Para empezar desde cero, seleccione **Nuevo proyecto** y confirme **Crear proyecto vacío**. Guarde antes el proyecto actual si desea conservarlo: la acción borra de la sesión el corpus, los códigos y los resultados.
 
-El esquema actual (versión 3) contiene:
+Puede guardar un `.pq` en cualquier etapa, incluso con solo entrevistas, solo categorías o antes de codificar. Las categorías se incorporan al importarlas o aplicarlas; no se crean categorías automáticas al añadir entrevistas.
+
+El esquema actual (versión 4) contiene:
 
 | Tabla | Contenido |
 |---|---|
 | manifest | Versión del esquema |
 | segments | Secuencia, unidad y texto |
 | codebook | Códigos, definiciones, dimensiones y reglas |
+| interview_metadata | Campos de cabecera de cada entrevista |
 | coding | Codificaciones binarias por unidad y código |
 | analysis_settings | Retardos por dirección y umbral, cuando se guardan desde la interfaz |
 | analysis_configuration, analysis_lags, analysis_vectors | Método, parámetros, tablas por retardo y vectores del último análisis calculado, si existe |
@@ -563,7 +584,7 @@ El esquema actual (versión 3) contiene:
 
 Al abrir un proyecto, se restauran los retardos y el umbral guardados, así como los resultados disponibles; las matrices se reconstruyen a partir de los vectores guardados. Si se cambia un parámetro o la codificación, el análisis queda invalidado y debe volver a calcularse. La selección de categoría, matriz y fragmento es una preferencia de visualización y no se conserva. Los resultados de acuerdo se guardan, pero no los archivos originales de los codificadores.
 
-El lector admite también proyectos de esquemas 1 y 2; estos archivos anteriores no contienen resultados ni parámetros de análisis y deben recalcularse. Los archivos nuevos de esquema 3 pueden no abrirse en versiones anteriores de PolarQUAL. No se almacenan historial de cambios ni documentos originales completos.
+El lector admite también proyectos de esquemas 1, 2 y 3; los de esquemas 1 y 2 no contienen resultados ni parámetros de análisis y deben recalcularse. Los proyectos nuevos de esquema 4 no se abren en versiones anteriores que solo admiten hasta el esquema 3. No se almacenan historial de cambios ni documentos originales completos.
 
 ### 13.2. Exportar resultados
 
@@ -679,7 +700,7 @@ PolarQUAL/
 
 | Archivo | Responsabilidad |
 |---|---|
-| app.R | Seis pestañas Shiny: Inicio, Corpus, Categorías, Codificación, Análisis y Acuerdo |
+| app.R | Menús Proyecto y Biblioteca y áreas Resumen, Corpus, Categorías, Codificación, Análisis y Acuerdo |
 | R/engine.R | Validación de matrices, formación de pares, residuos, coordenadas y gráficos |
 | R/corpus.R | Segmentación básica, inicialización de códigos, kappa de Cohen |
 | R/dimensions.R | Libro de códigos multidimensional y reglas |
@@ -707,6 +728,7 @@ Rscript tests/test_example_complete.R
 Rscript tests/test_navigation.R
 Rscript tests/test_functional.R
 Rscript tests/test_formats.R
+Rscript tests/test_interview_metadata.R
 ~~~
 
 Desde RStudio:

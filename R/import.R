@@ -1,4 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+parse_interview_header <- function(lines, sequence) {
+  empty <- data.frame(sequence=character(),field=character(),value=character(),stringsAsFactors=FALSE)
+  if(length(lines)) lines[1] <- sub("^\ufeff", "", lines[1])
+  if(!length(lines) || trimws(lines[1]) != "---") return(list(lines=lines,metadata=empty))
+  end <- which(trimws(lines[-1]) == "---")
+  if(!length(end)) stop("Cabecera de entrevista sin cierre ---")
+  end <- end[1]+1L
+  fields <- if(end>2L) lines[2:(end-1L)] else character()
+  fields <- fields[nzchar(trimws(fields))]
+  if(any(!grepl("^[^:]+:",fields))) stop("Cada campo de la cabecera debe tener el formato Campo: valor")
+  name <- trimws(sub(":.*$","",fields))
+  value <- trimws(sub("^[^:]+:","",fields))
+  if(any(!nzchar(name)) || anyDuplicated(tolower(name))) stop("Nombres de campos de cabecera vacíos o duplicados")
+  metadata <- data.frame(sequence=rep(sequence,length(name)),field=name,value=value,stringsAsFactors=FALSE)
+  body <- if(end<length(lines)) lines[(end+1L):length(lines)] else character()
+  while(length(body) && !nzchar(trimws(body[1]))) body <- body[-1]
+  list(lines=body,metadata=metadata)
+}
 read_interview <- function(path,filename=basename(path),sequence=tools::file_path_sans_ext(basename(filename))) {
   ext <- tolower(tools::file_ext(filename))
   if(ext %in% c("txt","md")) {
@@ -12,7 +30,10 @@ read_interview <- function(path,filename=basename(path),sequence=tools::file_pat
     # Preserve paragraph-level units, including internal line breaks.
     return(segment_units(lines,sequence))
   } else stop("Formato de entrevista no admitido")
-  segment_lines(lines,sequence)
+  parsed <- parse_interview_header(lines,sequence)
+  d <- segment_units(parsed$lines,sequence)
+  attr(d,"interview_metadata") <- parsed$metadata
+  d
 }
 read_event_matrix <- function(path,filename=basename(path),book,sheet=1) {
   ext <- tolower(tools::file_ext(filename))
