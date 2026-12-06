@@ -17,6 +17,7 @@
   "Abrir proyecto…": "Open project…",
   "Guardar proyecto .pq…": "Save project .pq…",
   "Opciones…": "Options…",
+  "Versión de PolarQUAL: 0.4.4-dev": "PolarQUAL version: 0.4.4-dev",
   "Opciones": "Options",
   "Idioma": "Language",
   "El idioma se recuerda en este navegador.": "The language is remembered in this browser.",

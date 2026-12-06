@@ -11,6 +11,7 @@ source("R/library_examples.R",local=TRUE)
 source("R/project.R",local=TRUE)
 source("R/retrieval.R",local=TRUE)
 options(shiny.maxRequestSize=20*1024^2)
+app_version <- "0.4.4-dev"
 ui <- navbarPage("PolarQUAL",id="workspace",
   header=tagList(
     tags$head(tags$style(HTML("
@@ -47,7 +48,7 @@ ui <- navbarPage("PolarQUAL",id="workspace",
       .well { background:#fff; border:1px solid #d5dfe3; box-shadow:none; }
     "))),
     tags$script(src="i18n.js"),
-    tags$div(class="pq-notice","Versión 0.4.4 en desarrollo: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía.")),
+    tags$div(class="pq-notice",paste0("Versión ",app_version," en desarrollo: validación metodológica completa pendiente. GPL-3.0 o posterior; sin garantía."))),
   navbarMenu("Proyecto",
     bslib::nav_item(actionLink("new_project","Nuevo proyecto")),
     bslib::nav_item(actionLink("open_project","Abrir proyecto…")),
@@ -167,6 +168,7 @@ server <- function(input,output,session) {
     lang <- if(identical(input$pref_language,"en")) "en" else "es"
     showModal(modalDialog(title="Opciones",
       selectInput("language","Idioma",choices=stats::setNames(c("es","en"),c(paste0("Espa",intToUtf8(241),"ol"),"English")),selected=lang),
+      helpText(paste("Versión de PolarQUAL:",app_version)),
       helpText("El idioma se recuerda en este navegador."),footer=modalButton("Cerrar")))
   })
   observeEvent(input$language,{
